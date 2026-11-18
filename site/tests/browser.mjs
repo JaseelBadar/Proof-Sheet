@@ -137,11 +137,14 @@ try {
     if (width === 1440) {
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
       assert.deepEqual(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)]), []);
-      const weight = await page.evaluate(() => performance.getEntriesByType("resource").reduce(
+      const weightPage = await chrome.newPage({ viewport });
+      await loaded(weightPage);
+      const weight = await weightPage.evaluate(() => performance.getEntriesByType("resource").reduce(
         (bytes, resource) => bytes + resource.encodedBodySize,
-        performance.getEntriesByType("navigation")[0].encodedBodySize,
+        performance.getEntriesByType("navigation")[0]?.encodedBodySize ?? 0,
       ));
-      assert.ok(weight < 1_850_000, `initial page resources weigh ${weight} bytes`);
+      await weightPage.close();
+      assert.ok(weight > 1_000_000 && weight < 1_850_000, `initial page resources weigh ${weight} bytes`);
       console.log(`Chromium first-load size: ${weight} bytes; no axe WCAG A/AA violations.`);
     }
 
