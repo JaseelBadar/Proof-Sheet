@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F2ECDE">
+  <meta name="description" content="Proof Sheet is a countdown lock screen for the Handshake entry deadline. Compare the dated editions and download the original iPhone wallpapers.">
+  <title>Proof Sheet | Countdown Lock Screen</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/Newsreader.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="companion.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <main id="main" class="sheet" tabindex="-1">
+    <header class="masthead">
+      <span>Countdown lock screen</span>
+      <a href="#install">Install on iPhone <span aria-hidden="true">↘</span></a>
+    </header>
+
+    <div class="opening">
+      <header class="intro">
+        <h1>Proof Sheet</h1>
+        <p>A lock screen for the Handshake entry deadline.</p>
+      </header>
+
+      <figure class="proof">
+        <div id="proof-controls" class="proof-controls" role="group" aria-label="Preview a wallpaper edition" hidden>
+          <button type="button" class="edition-button" data-edition="five" aria-pressed="true" aria-controls="proof-image">Five days</button>
+          <button type="button" class="edition-button" data-edition="one" aria-pressed="false" aria-controls="proof-image">One day</button>
+        </div>
+        <div class="proof-bed">
+          <img id="proof-image" width="1347" height="2727" fetchpriority="high"
+            src="assets/previews/Proof_Sheet_05_Days_iPhone_Preview.png"
+            alt="Five-day Proof Sheet lock screen. The red ink fills all five divisions. Next action is to test on iPhone by November 20.">
+        </div>
+        <figcaption>
+          <span id="proof-caption">iPhone 15 Pro simulation · Five-day edition</span>
+          <a href="assets/previews/Proof_Sheet_Edition_Comparison.png">Compare both editions <span aria-hidden="true">↗</span></a>
+          <span class="sr-only" id="preview-status" role="status"></span>
+        </figcaption>
+      </figure>
+
+      <div class="reading">
+        <section class="countdown" aria-labelledby="countdown-title">
+          <div class="section-line">
+            <h2 id="countdown-title" class="label">Live countdown</h2>
+            <span id="clock-status" class="label ink-text" role="status"></span>
+          </div>
+          <p id="clock-fallback" class="fallback">The official closing time is listed below.</p>
+          <div id="clock" role="timer" aria-live="off" hidden>
+            <span class="sr-only" id="clock-accessible"></span>
+            <div class="digits" aria-hidden="true">
+              <div class="digit digit-days"><span id="days">00</span><span class="unit">Days</span></div>
+              <div class="digit"><span id="hours">00</span><span class="unit">Hours</span></div>
+              <div class="digit"><span id="minutes">00</span><span class="unit">Min</span></div>
+              <div class="digit"><span id="seconds">00</span><span class="unit">Sec</span></div>
+            </div>
+          </div>
+          <dl class="dates">
+            <div><dt>Entry closes</dt><dd><time datetime="2026-11-24T07:59:00Z">24 Nov 2026 · 13:29 IST</time><small>23 Nov · 11:59 PM PST</small></dd></div>
+            <div><dt>Submission target</dt><dd><time datetime="2026-11-23T12:30:00Z">23 Nov 2026 · 18:00 IST</time></dd></div>
+          </dl>
+          <div id="live-ink" class="ink-bed" aria-hidden="true" hidden>
+            <div id="ink-fill" class="ink-fill"></div>
+            <div class="divisions"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p class="ink-note">Each division holds one day of red ink. It withdraws from the right as the deadline approaches.</p>
+        </section>
+
+        <section class="editions" aria-labelledby="editions-title">
+          <div class="section-line">
+            <h2 id="editions-title" class="label">Wallpaper editions</h2>
+            <span class="label edition-size">1179 × 2556 px</span>
+          </div>
+          <p class="edition-note">Each PNG stays at its printed date. Switch editions by installing the other wallpaper.</p>
+          <div class="edition">
+            <div class="edition-copy">
+              <h3>Five days</h3>
+              <p>19 Nov · Test on iPhone by 20 Nov</p>
+            </div>
+            <div class="edition-links">
+              <a href="assets/wallpapers/Proof_Sheet_05_Days.png" download>Download PNG <span aria-hidden="true">↓</span><span class="sr-only"> for five days</span></a>
+            </div>
+          </div>
+          <div class="edition">
+            <div class="edition-copy">
+              <h3>One day</h3>
+              <p>23 Nov · Submit the entry by 18:00 IST</p>
+            </div>
+            <div class="edition-links">
+              <a href="assets/wallpapers/Proof_Sheet_01_Day.png" download>Download PNG <span aria-hidden="true">↓</span><span class="sr-only"> for one day</span></a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="install" id="install" aria-labelledby="install-title">
+      <h2 id="install-title">Install on iPhone</h2>
+      <ol>
+        <li>Download your edition. Open the PNG in Files, tap Share, then tap Save Image.</li>
+        <li>In Settings, open Wallpaper, tap Add New Wallpaper, then choose the PNG from Photos.</li>
+        <li>Keep the artwork centered and check the clock and crop. Tap Add, then choose how to set the wallpaper.</li>
+      </ol>
+    </section>
+    <footer class="colophon">
+      <span>Proof Sheet · Handshake AI Skills Studio</span>
+      <span class="font-credits"><a href="assets/fonts/Newsreader-OFL.txt">Newsreader license</a><a href="assets/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono license</a></span>
+    </footer>
+  </main>
+</body>
+</html>

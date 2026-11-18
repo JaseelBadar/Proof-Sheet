@@ -1,0 +1,56 @@
+name: Companion release checks
+
+on:
+  push:
+    branches: ['site/companion']
+    paths:
+      - 'site/**'
+      - '.github/workflows/companion.yml'
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'wallpaper/**'
+      - 'tests/**'
+      - '.github/workflows/companion.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  companion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify baseline and production build
+        run: |
+          sha256sum -c tests/phase-02-sha256.txt
+          unzip -tq wallpaper/archive/Proof_Sheet_Editable_Source.zip
+          bash site/build.sh
+          diff -u <(printf '%s\n' _headers companion.mjs countdown.mjs index.html mark.svg styles.css "$(awk '{print $2}' site/assets.sha256)" | sort) <(cd site/dist && find . -type f -printf '%P\n' | sort)
+          node --test site/tests/countdown.test.mjs
+      - name: Install browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/proof-sheet-test" --no-save --no-package-lock playwright@1.56.1 @axe-core/playwright@4.10.2
+          "$RUNNER_TEMP/proof-sheet-test/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Verify rendered companion
+        env:
+          NODE_PATH: ${{ runner.temp }}/proof-sheet-test/node_modules
+          PROOF_SHEET_EVIDENCE: ${{ runner.temp }}/proof-sheet-evidence
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory site/dist > "$RUNNER_TEMP/proof-sheet-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --retry 5 --retry-connrefused --fail --silent http://127.0.0.1:4173 > /dev/null
+          node site/tests/browser.mjs
+      - name: Save review screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-sheet-review
+          path: ${{ runner.temp }}/proof-sheet-evidence/*.png
+          if-no-files-found: ignore
