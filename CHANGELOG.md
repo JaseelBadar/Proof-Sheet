@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-19 · Phase 04 recovery
+
+- Recovered the approved baseline, preserved the original and GitHub import histories, and retained the original annotated `phase-02-baseline` tag.
+- Verified the Phase 02 checksums, the original asset bytes, and the editable source ZIP. Recorded the renderer verification limits and Phase 05 release steps in [PROJECT_STATE.md](PROJECT_STATE.md).
+
 ## 2026-11-18 · Phase 03 foundation
 
 - Preserved the Phase 02 production specification, two native PNGs, two device simulations, comparison board, and original editable ZIP.
