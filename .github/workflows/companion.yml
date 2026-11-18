@@ -1,6 +1,11 @@
 name: Companion release checks
 
 on:
+  push:
+    branches: ['site/companion']
+    paths:
+      - 'site/**'
+      - '.github/workflows/companion.yml'
   pull_request:
     paths:
       - 'site/**'
