@@ -1,6 +1,12 @@
 # Proof Sheet project state
 
-Last updated November 19, 2026 (IST). Phase 05 implements the companion on the `site/companion` review branch.
+Last updated November 19, 2026 (IST). Phase 06 publishes the companion for review using Cloudflare Pages Direct Upload.
+
+## Cloudflare preview
+
+- [Public preview](https://377c7471.proof-sheet.pages.dev) · `site/companion` at `77b2bd77eb7825c8c086d8a0f3d4e59973dcdd40`. The release build copied the original wallpaper bytes and verified the public allowlist before upload.
+- Signed-out Chromium and WebKit checks passed on the deployed site, including download checksums, mobile layout, cutoff rollover and expiry, keyboard access, reduced motion, and the desktop axe audit.
+- The `proof-sheet` Pages project has a preview deployment. Production awaits review and manual promotion. See [the Pages handoff](site/README.md) for GitHub Actions credentials and production steps.
 
 ## GitHub recovery and verification
 
@@ -59,6 +65,6 @@ Treat the PNGs as dated editions that change when the owner manually switches fi
 
 1. Install the one-day PNG on Jaseel’s iPhone 15 Pro. Record the clock and crop with one widget row and representative stacked notifications. Ask a fresh viewer to identify the time left, entry close, and next action in five seconds, then ask what the red band measures. Capture a clean installed screenshot for the site.
 2. Review the static companion on `site/companion`. It uses the approved typography, artwork and palette. The labeled simulation switches between editions and the original PNGs download directly. See [site/README.md](site/README.md) for the build, QA, and Pages settings.
-3. The companion counts down to `2026-11-24T07:59:00Z` and lists November 23 at 18:00 IST as the planned target. Both dated downloads remain available at and after expiry. The build copies an explicit public asset list and verifies each asset against the approved SHA-256.
-4. Run the [release checks](tests/README.md) against a Cloudflare Pages branch preview. Check small-screen and desktop layouts, keyboard access, reduced motion, no-JavaScript behavior, deadline and expiry behavior, and performance. Confirm the signed-in Handshake mission and supplemental instructions. Record the actual Gemini contribution and use the remaining Astra review on the installed wallpaper, cover, and judge-facing site.
+3. The companion counts down to `2026-11-24T07:59:00Z` and lists November 23 at 18:00 IST as the planned target. Both dated downloads remain available at and after expiry. Re-run the [release checks](tests/README.md) for each candidate preview.
+4. Confirm the signed-in Handshake mission and supplemental instructions. Record the actual Gemini contribution and use the remaining Astra review on the installed wallpaper, cover, and judge-facing site.
 5. Merge through a pull request, deploy the production URL, verify it and both downloads while signed out, and complete the [submission checklist](submission/README.md) by the internal target.
