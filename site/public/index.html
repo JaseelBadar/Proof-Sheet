@@ -3,112 +3,108 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F2ECDE">
-  <meta name="description" content="Proof Sheet is a countdown lock screen for the Handshake entry deadline. Compare the dated editions and download the original iPhone wallpapers.">
-  <title>Proof Sheet | Countdown Lock Screen</title>
+  <meta name="theme-color" content="#F5F6F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181C22" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Last Stub by Proof Sheet. A tear-off countdown for the Handshake deadline, printed for iPhone and Android.">
+  <title>Last Stub — Proof Sheet</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/Newsreader.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="companion.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
-  <main id="main" class="sheet" tabindex="-1">
-    <header class="masthead">
-      <span>Countdown lock screen</span>
-      <a href="#install">Install on iPhone <span aria-hidden="true">↘</span></a>
-    </header>
-
-    <div class="opening">
-      <header class="intro">
-        <h1>Proof Sheet</h1>
-        <p>A lock screen for the Handshake entry deadline.</p>
-      </header>
-
-      <figure class="proof">
-        <div id="proof-controls" class="proof-controls" role="group" aria-label="Preview a wallpaper edition" hidden>
-          <button type="button" class="edition-button" data-edition="five" aria-pressed="true" aria-controls="proof-image">Five days</button>
-          <button type="button" class="edition-button" data-edition="one" aria-pressed="false" aria-controls="proof-image">One day</button>
-        </div>
-        <div class="proof-bed">
-          <img id="proof-image" width="1347" height="2727" fetchpriority="high"
-            src="assets/previews/Proof_Sheet_05_Days_iPhone_Preview.png"
-            alt="Five-day Proof Sheet lock screen. The red ink fills all five divisions. Next action is to test on iPhone by November 20.">
-        </div>
-        <figcaption>
-          <span id="proof-caption">iPhone 15 Pro simulation · Five-day edition</span>
-          <a href="assets/previews/Proof_Sheet_Edition_Comparison.png">Compare both editions <span aria-hidden="true">↗</span></a>
-          <span class="sr-only" id="preview-status" role="status"></span>
-        </figcaption>
-      </figure>
-
-      <div class="reading">
-        <section class="countdown" aria-labelledby="countdown-title">
-          <div class="section-line">
-            <h2 id="countdown-title" class="label">Live countdown</h2>
-            <span id="clock-status" class="label ink-text" role="status"></span>
-          </div>
-          <p id="clock-fallback" class="fallback">The official closing time is listed below.</p>
-          <div id="clock" role="timer" aria-live="off" hidden>
-            <span class="sr-only" id="clock-accessible"></span>
-            <div class="digits" aria-hidden="true">
-              <div class="digit digit-days"><span id="days">00</span><span class="unit">Days</span></div>
-              <div class="digit"><span id="hours">00</span><span class="unit">Hours</span></div>
-              <div class="digit"><span id="minutes">00</span><span class="unit">Min</span></div>
-              <div class="digit"><span id="seconds">00</span><span class="unit">Sec</span></div>
-            </div>
-          </div>
-          <dl class="dates">
-            <div><dt>Entry closes</dt><dd><time datetime="2026-11-24T07:59:00Z">24 Nov 2026 · 13:29 IST</time><small>23 Nov · 11:59 PM PST</small></dd></div>
-            <div><dt>Submission target</dt><dd><time datetime="2026-11-23T12:30:00Z">23 Nov 2026 · 18:00 IST</time></dd></div>
-          </dl>
-          <div id="live-ink" class="ink-bed" aria-hidden="true" hidden>
-            <div id="ink-fill" class="ink-fill"></div>
-            <div class="divisions"><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <p class="ink-note">Each division holds one day of red ink. It withdraws from the right as the deadline approaches.</p>
-        </section>
-
-        <section class="editions" aria-labelledby="editions-title">
-          <div class="section-line">
-            <h2 id="editions-title" class="label">Wallpaper editions</h2>
-            <span class="label edition-size">1179 × 2556 px</span>
-          </div>
-          <p class="edition-note">Each PNG stays at its printed date. Switch editions by installing the other wallpaper.</p>
-          <div class="edition">
-            <div class="edition-copy">
-              <h3>Five days</h3>
-              <p>19 Nov · Test on iPhone by 20 Nov</p>
-            </div>
-            <div class="edition-links">
-              <a href="assets/wallpapers/Proof_Sheet_05_Days.png" download>Download PNG <span aria-hidden="true">↓</span><span class="sr-only"> for five days</span></a>
-            </div>
-          </div>
-          <div class="edition">
-            <div class="edition-copy">
-              <h3>One day</h3>
-              <p>23 Nov · Submit the entry by 18:00 IST</p>
-            </div>
-            <div class="edition-links">
-              <a href="assets/wallpapers/Proof_Sheet_01_Day.png" download>Download PNG <span aria-hidden="true">↓</span><span class="sr-only"> for one day</span></a>
-            </div>
+  <header class="mast">
+    <div class="mast-inner">
+      <a href="#main" class="brand"><span class="imprint" aria-hidden="true"><i></i><i></i><i></i></span>Proof Sheet</a>
+      <span class="mast-kind">Lock-screen editions</span>
+      <nav aria-label="Resources"><a href="#originals">Originals</a><a href="#install">Install guide</a></nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="workbench">
+      <div class="bench-field">
+        <section class="intro" aria-labelledby="title">
+          <p class="eyebrow"><span class="short-rule"></span> Handshake countdown</p>
+          <h1 id="title">Last <span>Stub</span></h1>
+          <p class="description">One tear-off tab for each day left.</p>
+          <div class="edition-info">
+            <p class="eyebrow">Selected print</p>
+            <p id="edition-date">23 November 2026</p>
+            <p id="edition-action">Submit the entry by 18:00 IST.</p>
           </div>
         </section>
+        <figure class="stage">
+          <div class="device" id="device" data-platform="iphone" data-notifications="off">
+            <div class="glass">
+              <img id="proof-image" src="assets/last-stub/previews/last-stub-01-day-iphone.webp"
+                width="1179" height="2556" fetchpriority="high"
+                alt="One day left. A yellow ticket on cobalt retains one orange tab for November 23. Entry closes November 24 at 13:29 IST. Submit the entry by 18:00 IST on November 23.">
+              <div class="system" aria-hidden="true">
+                <span class="cutout"></span>
+                <div class="system-clock"><span class="system-date">Monday, 23 November</span><b>13:29</b>
+                  <div class="widgets"><span class="battery-ring"></span>68%<span class="widget-rule"></span>23°</div>
+                </div>
+                <div class="notification"><span class="cal-icon">▦</span><span><small>Calendar</small><strong>Focus session</strong></span><small>now</small></div>
+                <div class="shortcuts">
+                  <span><svg viewBox="0 0 24 24"><path d="M8 4h8l-1 5-2 2v8h-2v-8L9 9zM9 7h6"/></svg></span>
+                  <span><svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3"/></svg></span>
+                </div>
+                <i class="home-line"></i>
+              </div>
+            </div>
+          </div>
+          <div id="mobile-editions"></div>
+          <figcaption id="proof-caption">iPhone 15 Pro · simulated lock screen</figcaption>
+        </figure>
       </div>
+
+      <section class="inspector" aria-labelledby="print-title">
+        <div class="panel-heading"><span class="ticket-icon" aria-hidden="true"></span><h2 id="print-title">Print settings</h2></div>
+        <div id="proof-controls" hidden>
+          <fieldset id="edition-picker"><legend>Edition</legend>
+            <div class="editions">
+              <button type="button" class="edition" data-edition="05" aria-pressed="false"><span class="mini-tabs five" aria-hidden="true"></span><strong>Five days</strong><small>19 November</small></button>
+              <button type="button" class="edition" data-edition="01" aria-pressed="true"><span class="mini-tabs one" aria-hidden="true"></span><strong>One day</strong><small>23 November</small></button>
+            </div>
+          </fieldset>
+          <fieldset><legend>Ink &amp; stock</legend>
+            <div class="pair"><button type="button" data-palette="day" aria-pressed="true"><i class="swatch day"></i>Day</button><button type="button" data-palette="night" aria-pressed="false"><i class="swatch night"></i>Night</button></div>
+          </fieldset>
+          <fieldset><legend>Device</legend>
+            <div class="pair"><button type="button" data-platform="iphone" aria-pressed="true">iPhone</button><button type="button" data-platform="android" aria-pressed="false">Android</button></div>
+          </fieldset>
+          <button type="button" class="notification-toggle" id="notifications" aria-pressed="false">Show notifications<span aria-hidden="true" class="toggle-track"></span></button>
+        </div>
+        <noscript><p>One-day print on day stock for iPhone. Enable JavaScript to select another print.</p></noscript>
+        <a class="download" id="download" download href="assets/last-stub/exports/last-stub-01-day-iphone.png">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download wallpaper
+        </a>
+        <p class="file-info" id="file-info">PNG · 1179 × 2556 px</p>
+        <p class="print-note">Each file holds its printed date. Switch editions by installing the next print.</p>
+        <p role="status" id="preview-status" class="sr-only"></p>
+      </section>
     </div>
 
-    <section class="install" id="install" aria-labelledby="install-title">
-      <h2 id="install-title">Install on iPhone</h2>
-      <ol>
-        <li>Download your edition. Open the PNG in Files, tap Share, then tap Save Image.</li>
-        <li>In Settings, open Wallpaper, tap Add New Wallpaper, then choose the PNG from Photos.</li>
-        <li>Keep the artwork centered and check the clock and crop. Tap Add, then choose how to set the wallpaper.</li>
-      </ol>
+    <section class="live-strip" aria-labelledby="countdown-title">
+      <div class="live-inner">
+        <div class="live-group"><div class="eyebrow"><h2 id="countdown-title">Live countdown</h2><span id="clock-status" role="status"></span></div>
+          <p id="clock-fallback">See the official closing time.</p>
+          <div id="clock" role="timer" aria-live="off" hidden><span class="sr-only" id="clock-accessible"></span>
+            <p class="digits" aria-hidden="true"><b id="days">00</b>d <b id="hours">00</b>h <b id="minutes">00</b>m <b id="seconds">00</b>s</p>
+          </div>
+        </div>
+        <div class="deadline"><h3 class="eyebrow">Entry closes</h3><time datetime="2026-11-24T07:59:00Z">24 Nov 2026 · 13:29 IST</time><small>23 Nov · 23:59 PST</small></div>
+        <div class="deadline"><h3 class="eyebrow">Submission target</h3><time datetime="2026-11-23T12:30:00Z">23 Nov 2026 · 18:00 IST</time></div>
+      </div>
     </section>
-    <footer class="colophon">
-      <span>Proof Sheet · Handshake AI Skills Studio</span>
-      <span class="font-credits"><a href="assets/fonts/Newsreader-OFL.txt">Newsreader license</a><a href="assets/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono license</a></span>
-    </footer>
+    <div class="resources">
+      <section id="install"><h2>Install guide</h2><details><summary>iPhone</summary><p>Save the PNG to Photos. Touch and hold the Lock Screen, add a wallpaper, then choose Photos. Center the ticket and keep the clock above it. Check one widget row and your usual notification stack before tapping Add.</p></details>
+        <details><summary>Android</summary><p>Save the PNG. On Pixel, open Wallpaper &amp; style and choose it for the Lock screen. Center the ticket, choose a compact clock if needed, and check your notification view. Other Android launchers may use different names.</p></details>
+      </section>
+      <section id="originals"><h2>Original proof sheets</h2><p>The first edition, printed in vermilion on uncoated stock.</p><div class="original-links"><a href="assets/wallpapers/Proof_Sheet_05_Days.png" download>Five-day PNG</a><a href="assets/wallpapers/Proof_Sheet_01_Day.png" download>One-day PNG</a></div></section>
+    </div>
   </main>
+  <footer><span>Proof Sheet · Handshake AI Skills Studio</span><span><a href="assets/fonts/BarlowCondensed-OFL.txt">Barlow Condensed</a> / <a href="assets/fonts/IBMPlexMono-OFL.txt">IBM Plex Mono</a></span></footer>
 </body>
 </html>

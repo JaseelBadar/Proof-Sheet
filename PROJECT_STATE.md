@@ -1,6 +1,12 @@
 # Proof Sheet project state
 
-Last updated November 19, 2026 (IST). Phase 06 publishes the companion for review using Cloudflare Pages Direct Upload.
+Last updated November 19, 2026 (IST). Phase 07 is a review candidate on `design/phase-07-last-stub`, based on the Phase 06 deployment branch.
+
+## Phase 07 candidate
+
+Last Stub gives each remaining day a dated, detachable tab. Eight new native prints cover both snapshots, day and night stocks, and iPhone and Android proportions. The companion opens on the final-day print and downloads the exact selected combination. Its simulator keeps the camera, clock, widgets, notifications and shortcuts outside the PNG. The original artwork remains available in the archive. See the [critique and alternative direction](design/Phase_07_Design_Review.md) and the [three device proofs](design/Last_Stub_Proofs.png).
+
+Hardware installation, dim-screen inspection and the unprompted five-second read remain the outstanding design checks. The following sections record the earlier approved baseline and release history.
 
 ## Cloudflare preview
 

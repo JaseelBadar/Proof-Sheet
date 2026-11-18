@@ -1,6 +1,6 @@
 # Proof Sheet companion
 
-The companion leads with the approved iPhone simulation and offers both native PNGs, their dated next actions, and installation steps. The separate live clock counts down to `2026-11-24T07:59:00Z`. It keeps the original editions accessible after the cutoff.
+The companion opens on the one-day Last Stub print. Edition, stock and device select a matching preview and native download. Notification overlays belong to the web simulation. The live clock counts down separately to `2026-11-24T07:59:00Z`. The eight candidate PNGs and two original downloads remain available after the cutoff.
 
 ```sh
 bash site/build.sh
@@ -8,7 +8,7 @@ node --test site/tests/countdown.test.mjs
 python3 -m http.server 4173 --directory site/dist
 ```
 
-Open [the local site](http://localhost:4173). The build needs Bash and `sha256sum`. It checks the copied previews, downloads, and both licensed font files and notices. Only the public allowlist reaches `site/dist/`. The pull request workflow runs the repository and public-asset checks, exercises the built site in Chromium and WebKit, and saves screenshots in its `proof-sheet-review` artifact.
+Open [the local site](http://localhost:4173). The build needs Bash and `sha256sum`. It checks the copied previews, downloads, fonts and licenses. Only the public allowlist reaches `site/dist/`. The pull request workflow runs the repository and public-asset checks, exercises the built site in Chromium and WebKit, and saves screenshots in its `proof-sheet-review` artifact. The Phase 07 feature branch is reviewed against its Phase 06 parent. The release instructions below describe the existing promotion workflow.
 
 ## Cloudflare Pages Direct Upload
 

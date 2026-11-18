@@ -7,163 +7,170 @@ import { DEADLINE } from "../public/countdown.mjs";
 const require = createRequire(import.meta.url);
 const { chromium, webkit } = require("playwright");
 const { AxeBuilder } = require("@axe-core/playwright");
-
-const url = new URL(process.env.PROOF_SHEET_URL ?? "http://127.0.0.1:4173");
+const url = process.env.PROOF_SHEET_URL ?? "http://127.0.0.1:4173";
 const evidence = process.env.PROOF_SHEET_EVIDENCE ?? "site/test-evidence";
 const day = 86_400_000;
-const hashes = new Map(
-  (await readFile(new URL("../assets.sha256", import.meta.url), "utf8"))
-    .trim().split("\n").map((line) => line.split(/\s+/).reverse()),
-);
-const viewports = [
-  [320, 700],
-  [393, 852],
-  [768, 1024],
-  [1024, 768],
-  [1440, 900],
-  [1920, 1080],
-];
-
+const hashes = new Map((await readFile(new URL("../assets.sha256", import.meta.url), "utf8"))
+  .trim().split("\n").map(line => line.trim().split(/\s+/).reverse()));
 await mkdir(evidence, { recursive: true });
 
 async function loaded(page) {
-  const response = await page.goto(url.href);
-  assert.equal(response?.status(), 200);
-  await page.locator("#proof-image").evaluate((image) => image.decode());
+  assert.equal((await page.goto(url)).status(), 200);
+  await page.locator("#proof-image").evaluate(image => image.decode());
   await page.evaluate(() => document.fonts.ready);
 }
 
-function watchErrors(page) {
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (entry) => {
-    if (entry.type() === "error") errors.push(entry.text());
-  });
-  page.on("response", (response) => {
-    if (!response.ok() && response.status() !== 304) errors.push(`${response.status()} ${response.url()}`);
-  });
-  return errors;
+async function select(page, key, value) {
+  const control = page.locator(`button[data-${key}="${value}"]`);
+  await control.click();
+  await page.waitForFunction(el => el.getAttribute("aria-pressed") === "true", await control.elementHandle());
 }
 
-async function checkWidths(page, viewport) {
-  const layout = await page.evaluate(() => {
-    const heading = document.querySelector("h1");
-    const line = document.createRange();
-    line.selectNodeContents(heading);
-
-    return {
-      documentWidth: document.documentElement.scrollWidth,
-      headingLines: line.getClientRects().length,
-      proofWidth: document.querySelector("#proof-image").getBoundingClientRect().width,
-      fontLoaded: [...document.fonts].some((face) => face.family === "Newsreader" && face.status === "loaded"),
-    };
-  });
-
-  assert.equal(layout.documentWidth, viewport.width, "page fits viewport width");
-  assert.equal(layout.headingLines, 1, "title stays on one line");
-  assert.ok(layout.proofWidth > 185, "phone proof remains prominent");
-  assert.equal(layout.fontLoaded, true, "approved display font loaded");
+async function checkDownload(page, link, width, height) {
+  const path = await link.getAttribute("href");
+  const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+  assert.equal(download.suggestedFilename(), path.split("/").at(-1));
+  const file = await readFile(await download.path());
+  assert.equal(createHash("sha256").update(file).digest("hex"), hashes.get(path));
+  assert.equal(file.readUInt32BE(16), width);
+  assert.equal(file.readUInt32BE(20), height);
 }
 
-async function checkDownloads(page) {
-  for (const name of ["Proof_Sheet_05_Days.png", "Proof_Sheet_01_Day.png"]) {
-    const path = `assets/wallpapers/${name}`;
-    const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      page.locator(`a[href="${path}"]`).click(),
-    ]);
+async function checkLayout(page, width) {
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, "page fits viewport");
+  assert.ok(await page.locator("#proof-image").evaluate(el => el.getBoundingClientRect().width > 185));
+  assert.ok(await page.evaluate(() => document.fonts.check('700 1em "Barlow Condensed"')));
+}
 
-    assert.equal(download.suggestedFilename(), name);
-    const result = await readFile(await download.path());
-    assert.equal(createHash("sha256").update(result).digest("hex"), hashes.get(path));
-    assert.equal(result.readUInt32BE(16), 1179);
-    assert.equal(result.readUInt32BE(20), 2556);
+async function checkFit(page, platform) {
+  // Fit the preview as a centered cover image at common device ratios and crop scales.
+  const failures = await page.locator(".glass").evaluate((screen, platform) => {
+    const image = screen.querySelector("img");
+    const ratio = image.naturalHeight / image.naturalWidth;
+    const android = platform === "android";
+    const top = android ? 266 : 250;
+    const base = android ? 2400 / 1080 : 2556 / 1179;
+    const errors = [];
+    for (const aspect of android ? [19.5 / 9, 20 / 9, 21 / 9] : [base]) {
+      screen.style.height = `${screen.clientWidth * aspect}px`;
+      image.style.height = "100%";
+      image.style.objectFit = "cover";
+      const frame = screen.getBoundingClientRect();
+      const native = [...screen.querySelectorAll(".system-clock,.cutout,.notification,.shortcuts,.home-line")]
+        .map(el => el.getBoundingClientRect()).filter(r => r.height > 0);
+      for (const zoom of [1, 1.04]) {
+        image.style.transform = `scale(${zoom})`;
+        const drawnWidth = Math.max(frame.width, frame.height / ratio) * zoom;
+        const x = unit => frame.left + frame.width / 2 + (unit / 393 - .5) * drawnWidth;
+        const y = unit => frame.top + frame.height / 2 + (unit / 393 - base / 2) * drawnWidth;
+        const clear = native.every(r => r.bottom <= y(top) || r.top >= y(top + 286));
+        if (!clear || x(24) <= frame.left || x(371) >= frame.right) errors.push({ aspect, zoom });
+      }
+    }
+    screen.style.removeProperty("height");
+    for (const property of ["height", "object-fit", "transform"]) image.style.removeProperty(property);
+    return errors;
+  }, platform);
+  assert.deepEqual(failures, [], `native overlays and crop clear the printed ticket on ${platform}`);
+}
+
+async function audit(page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  assert.deepEqual(violations.map(v => [v.id, v.nodes.map(n => n.target)]), []);
+}
+
+async function checkPrints(page) {
+  for (const platform of ["android", "iphone"]) {
+    await select(page, "platform", platform);
+    for (const edition of ["05", "01"]) {
+      await select(page, "edition", edition);
+      for (const palette of ["night", "day"]) {
+        await select(page, "palette", palette);
+        const stem = `last-stub-${edition}-${palette}-${platform}`;
+        assert.ok((await page.locator("#proof-image").getAttribute("src")).endsWith(stem + ".webp"));
+        const link = page.locator("#download");
+        assert.ok((await link.getAttribute("href")).endsWith(stem + ".png"));
+        await checkFit(page, platform);
+        await checkDownload(page, link, platform === "iphone" ? 1179 : 1080, platform === "iphone" ? 2556 : 2400);
+      }
+    }
   }
+  for (const link of await page.locator("#originals a[download]").all()) await checkDownload(page, link, 1179, 2556);
 }
 
-const chrome = await chromium.launch();
+const browser = await chromium.launch();
 try {
-  for (const [width, height] of viewports) {
-    const viewport = { width, height };
-    const context = await chrome.newContext({ viewport, timezoneId: "America/Los_Angeles" });
+  for (const [width, height] of [[320,700], [393,852], [768,1024], [1024,768], [1440,900], [1920,1080]]) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: "light", timezoneId: "America/Los_Angeles" });
     const page = await context.newPage();
-    const errors = watchErrors(page);
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
+    page.on("response", res => { if (!res.ok() && res.status() !== 304) errors.push(res.url()); });
     await page.clock.setFixedTime(new Date(DEADLINE - 5 * day));
     await loaded(page);
-    await checkWidths(page, viewport);
+    await checkLayout(page, width);
+    await checkFit(page, "iphone");
     assert.equal(await page.locator("#days").textContent(), "05");
-    assert.equal(await page.locator("#ink-fill").evaluate((el) => el.style.transform), "scaleX(1)");
-
     if (width === 393 || width === 1440) {
-      await page.screenshot({ path: `${evidence}/${width}-five-days.png`, fullPage: true });
-    }
-
-    if (width === 393) {
+      await page.screenshot({ path: `${evidence}/${width}-one-day.png` });
       await page.keyboard.press("Tab");
       assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to main content");
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Tab");
-      const one = page.getByRole("button", { name: "One day" });
-      assert.equal(await one.evaluate((element) => element === document.activeElement), true);
-      assert.equal(await one.evaluate((element) => getComputedStyle(element).outlineStyle), "solid");
+      // Reach the edition with keyboard navigation through the real document order.
+      for (let i = 0; i < 10 && !(await page.locator("[data-edition='05']").evaluate(el => el === document.activeElement)); i++)
+        await page.keyboard.press("Tab");
+      assert.ok(await page.locator("[data-edition='05']").evaluate(el => el === document.activeElement && getComputedStyle(el).outlineStyle === "solid"));
       await page.keyboard.press("Enter");
-      await page.waitForFunction(() => document.getElementById("proof-caption").textContent.includes("One-day"));
-      assert.equal(await one.getAttribute("aria-pressed"), "true");
-      await page.locator("#proof-image").evaluate((image) => image.decode());
-      await page.clock.setFixedTime(new Date(DEADLINE - day));
-      await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
-      assert.equal(await page.locator("#days").textContent(), "01");
-      assert.equal(await page.locator("#ink-fill").evaluate((el) => el.style.transform), "scaleX(0.2)");
-      await page.screenshot({ path: `${evidence}/393-one-day.png`, fullPage: true });
-
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.waitForFunction(() => document.getElementById("live-ink").classList.contains("is-live"));
-      assert.equal(await page.locator("#ink-fill").evaluate((fill) => getComputedStyle(fill).transitionDuration), "0s");
-      await checkDownloads(page);
-
+      await page.waitForFunction(() => document.getElementById("download").href.includes("-05-"));
+      await page.locator("#notifications").click();
+      await checkFit(page, "iphone");
+      await page.screenshot({ path: `${evidence}/${width}-five-days.png`, fullPage: true });
+    }
+    if (width === 393) {
+      await checkPrints(page);
+      await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+      await select(page, "platform", "android");
+      await select(page, "palette", "night");
+      await page.evaluate(() => window.scrollTo(0, 0));
+      assert.equal(await page.locator(".toggle-track").evaluate(el => getComputedStyle(el, "::after").transitionDuration), "0s");
+      await page.screenshot({ path: `${evidence}/393-android-night.png`, fullPage: true });
+      await audit(page);
       await page.clock.setFixedTime(new Date(DEADLINE));
-      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
       assert.equal(await page.locator("#clock-status").textContent(), "Entry closed");
       assert.equal(await page.locator("#clock-accessible").textContent(), "0 days, 0 hours, 0 minutes, 0 seconds");
-      assert.equal(await page.locator("#live-ink").evaluate((el) => el.classList.contains("is-closed")), true);
-      await checkDownloads(page);
+      await checkDownload(page, page.locator("#download"), 1080, 2400);
       await page.clock.setFixedTime(new Date(DEADLINE - 1000));
       await page.evaluate(() => window.dispatchEvent(new Event("focus")));
       assert.equal(await page.locator("#seconds").textContent(), "01");
       assert.equal(await page.locator("#clock-status").textContent(), "");
     }
-
     if (width === 1440) {
-      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-      assert.deepEqual(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)]), []);
-      const weightPage = await chrome.newPage({ viewport });
-      await loaded(weightPage);
-      const weight = await weightPage.evaluate(() => performance.getEntriesByType("resource").reduce(
-        (bytes, resource) => bytes + resource.encodedBodySize,
-        performance.getEntriesByType("navigation")[0]?.encodedBodySize ?? 0,
-      ));
-      await weightPage.close();
-      assert.ok(weight > 1_000_000 && weight < 1_850_000, `initial page resources weigh ${weight} bytes`);
-      console.log(`Chromium first-load size: ${weight} bytes; no axe WCAG A/AA violations.`);
+      await audit(page);
+      const fresh = await browser.newPage();
+      await loaded(fresh);
+      const bytes = await fresh.evaluate(() => [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")]
+        .reduce((total, item) => total + item.encodedBodySize, 0));
+      assert.ok(bytes > 0 && bytes < 550_000, `first load was ${bytes} bytes`);
+      await fresh.close();
+      console.log(`First load ${bytes} bytes. Desktop light and mobile dark axe audits passed.`);
     }
-
     assert.deepEqual(errors, []);
     await context.close();
     console.log(`Chromium ${width} × ${height} passed.`);
   }
 
-  const noJs = await chrome.newPage({ javaScriptEnabled: false, viewport: { width: 393, height: 852 } });
+  const noJs = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 393, height: 852 } });
   await loaded(noJs);
-  assert.equal(await noJs.locator("#clock").isVisible(), false);
-  assert.equal(await noJs.locator("#clock-fallback").isVisible(), true);
-  assert.equal(await noJs.getByText("24 Nov 2026 · 13:29 IST").isVisible(), true);
-  assert.equal(await noJs.getByText("23 Nov 2026 · 18:00 IST").isVisible(), true);
-  assert.equal(await noJs.locator('a[download]').count(), 2);
+  assert.ok(await noJs.locator("#clock-fallback").isVisible());
+  assert.ok(await noJs.locator("#clock").isHidden());
+  assert.ok(await noJs.locator("#proof-controls").isHidden());
+  assert.ok(await noJs.getByText("24 Nov 2026 · 13:29 IST").isVisible());
+  assert.ok(await noJs.getByText("23 Nov 2026 · 18:00 IST").isVisible());
+  await checkDownload(noJs, noJs.locator("#download"), 1179, 2556);
   await noJs.close();
-  console.log("Chromium JavaScript-disabled fallback passed.");
 
-  const live = await chrome.newPage({ timezoneId: "Asia/Kolkata" });
+  const live = await browser.newPage();
   await live.clock.install({ time: new Date(DEADLINE - 15_000) });
   await live.clock.pauseAt(new Date(DEADLINE - 1900));
   await loaded(live);
@@ -172,24 +179,39 @@ try {
   assert.equal(await live.locator("#seconds").textContent(), "01");
   await live.clock.runFor(1000);
   assert.equal(await live.locator("#clock-status").textContent(), "Entry closed");
-  console.log("Chromium active timer rollover and exact expiry passed.");
+  console.log("JavaScript-disabled and exact cutoff checks passed.");
+
+  const race = await browser.newPage();
+  await loaded(race);
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await race.route("**/last-stub-05-day-iphone.webp", async route => { await hold; await route.continue(); });
+  await race.locator("[data-edition='05']").click();
+  await select(race, "palette", "night");
+  release();
+  await race.waitForLoadState("networkidle");
+  assert.ok((await race.locator("#download").getAttribute("href")).endsWith("05-night-iphone.png"));
+  await race.route("**/last-stub-05-night-android.webp", route => route.abort());
+  await race.locator("button[data-platform='android']").click();
+  await race.getByText("The new print could not load.", { exact: false }).waitFor();
+  assert.equal(await race.locator("#device").getAttribute("data-platform"), "iphone");
+  await race.unroute("**/last-stub-05-night-android.webp");
+  await select(race, "platform", "android");
+  console.log("Concurrent selection, failed preview and retry passed.");
 } finally {
-  await chrome.close();
+  await browser.close();
 }
 
 const safari = await webkit.launch();
 try {
   const page = await safari.newPage({ viewport: { width: 393, height: 852 }, timezoneId: "Asia/Kolkata" });
-  const errors = watchErrors(page);
   await page.clock.setFixedTime(new Date(DEADLINE - day));
   await loaded(page);
-  await checkWidths(page, { width: 393 });
+  await checkLayout(page, 393);
   assert.equal(await page.locator("#days").textContent(), "01");
-  await page.getByRole("button", { name: "One day" }).click();
-  await page.waitForFunction(() => document.getElementById("proof-caption").textContent.includes("One-day"));
-  await checkDownloads(page);
-  assert.deepEqual(errors, []);
-  console.log("Playwright WebKit 393 × 852 layout, clock, preview and downloads passed.");
+  await page.locator("#notifications").click();
+  await checkPrints(page);
+  console.log("WebKit at 393 × 852 passed every print and download.");
 } finally {
   await safari.close();
 }

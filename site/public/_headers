@@ -8,3 +8,6 @@
 
 /assets/wallpapers/Proof_Sheet_01_Day.png
   Content-Disposition: attachment; filename="Proof_Sheet_01_Day.png"
+
+/assets/last-stub/exports/*
+  Content-Disposition: attachment

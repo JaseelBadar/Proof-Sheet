@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-19 · Phase 07 review
+
+- Added the Last Stub tear-off editions for iPhone and Android, each in day and night stock, with a renderer, native PNGs, fast WebP previews and an inspection board.
+- Rebuilt the companion around a device proof and a matching download. Added notification and clock treatments for both platforms, system-responsive page colors and a small-screen edition switch.
+- Extended browser checks across all eight prints, centered crops, three Android screen ratios, loading failures and concurrent selections. Recorded the creative critique and alternative in [the Phase 07 review](design/Phase_07_Design_Review.md).
+
 ## 2026-11-19 · Phase 05 companion
 
 - Added a static companion with both labeled iPhone simulations, original PNG downloads, installation steps, and a live UTC countdown with a five-division ink band.
