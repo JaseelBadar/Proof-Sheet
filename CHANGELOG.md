@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-19 · Phase 05 companion
+
+- Added a static companion with both labeled iPhone simulations, original PNG downloads, installation steps, and a live UTC countdown with a five-division ink band.
+- Added a public asset allowlist, checksum verification, and release checks for browser behavior, responsive layout, and countdown boundaries.
+
 ## 2026-11-19 · Phase 04 recovery
 
 - Recovered the approved baseline, preserved the original and GitHub import histories, and retained the original annotated `phase-02-baseline` tag.
