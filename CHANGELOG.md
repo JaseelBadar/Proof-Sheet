@@ -1,0 +1,14 @@
+# Changelog
+
+## 2026-11-18 · Phase 03 foundation
+
+- Preserved the Phase 02 production specification, two native PNGs, two device simulations, comparison board, and original editable ZIP.
+- Extracted both layered SVGs, source assets, licenses, edition data, and render scripts for direct editing and Git review.
+- Archived the prior concept board, Phase 01 brief, and the Closing Margin and Proof Sheet fit studies.
+- Added project state, a checksum manifest, release checks, and the Cloudflare Pages and submission handoffs.
+
+## Phase 02 · Production candidates
+
+- Produced the five-day and one-day dated editions for iPhone 15 Pro.
+- Moved the diminishing red ink into a separate band after the split-color trial impaired letterforms.
+- Promoted the official closing time and dated next action to separate rows. Generated illustrative device and notification proofs.
