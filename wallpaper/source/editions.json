@@ -1,0 +1,27 @@
+{
+  "cutoff": "2026-11-24T13:29:00+05:30",
+  "submission_target": "2026-11-23T18:00:00+05:30",
+  "editions": [
+    {
+      "days": 5,
+      "snapshot": "2026-11-19T13:29:00+05:30",
+      "display_date": "Thu, 19 November",
+      "action_date": "20 NOV",
+      "action": "Test on iPhone",
+      "later": [
+        ["22 NOV", "Verify project link"],
+        ["23 NOV · 18:00 IST", "Submit entry"]
+      ]
+    },
+    {
+      "days": 1,
+      "snapshot": "2026-11-23T13:29:00+05:30",
+      "display_date": "Mon, 23 November",
+      "action_date": "23 NOV · 18:00 IST",
+      "action": "Submit the entry",
+      "later": [
+        ["AFTER UPLOAD", "Save confirmation"]
+      ]
+    }
+  ]
+}
