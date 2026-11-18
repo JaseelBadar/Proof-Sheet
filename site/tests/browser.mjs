@@ -85,7 +85,8 @@ const chrome = await chromium.launch();
 try {
   for (const [width, height] of viewports) {
     const viewport = { width, height };
-    const page = await chrome.newPage({ viewport, timezoneId: "America/Los_Angeles" });
+    const context = await chrome.newContext({ viewport, timezoneId: "America/Los_Angeles" });
+    const page = await context.newPage();
     const errors = watchErrors(page);
     await page.clock.setFixedTime(new Date(DEADLINE - 5 * day));
     await loaded(page);
@@ -145,7 +146,7 @@ try {
     }
 
     assert.deepEqual(errors, []);
-    await page.close();
+    await context.close();
     console.log(`Chromium ${width} × ${height} passed.`);
   }
 
