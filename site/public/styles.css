@@ -76,7 +76,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 h1 { margin: 1rem 0 1.2rem -.035em; font: 700 clamp(5.4rem,8.5vw,9.2rem)/.78 var(--display); text-transform: uppercase; letter-spacing: -.045em; }
 h1 span { display: block; }
 .description { max-width: 17rem; font-size: clamp(1.06rem,1.45vw,1.4rem); line-height: 1.4; letter-spacing: -.025em; }
-.edition-info { margin-top: clamp(2rem,5vw,5.4rem); border-left: 2px solid var(--accent); padding-left: .9rem; }
+.edition-info { margin-top: 1.65rem; border-left: 2px solid var(--accent); padding-left: .9rem; }
 #edition-date { margin: .25rem 0 .15rem; font-weight: 650; font-size: 1.05rem; }
 #edition-action { color: var(--muted); line-height: 1.4; }
 .stage { position: relative; min-width: 0; display: grid; justify-items: center; gap: 1.1rem; padding: .5rem 0 .25rem; }
@@ -158,12 +158,13 @@ legend { padding: 0; margin-bottom: .5rem; font-size: .875rem; }
 .file-info { color: var(--muted); text-align: center; margin-top: .5rem; }
 .print-note { padding-top: .9rem; margin-top: 1rem; border-top: 1px dashed var(--line); font-size: .9rem; line-height: 1.45; color: var(--muted); }
 .live-strip { background: var(--surface); border-block: 1px solid var(--line); }
-.live-inner { display: grid; grid-template-columns: 1.25fr 1fr 1fr; align-items: center; gap: 2rem; padding: 1.55rem clamp(1.2rem,4.3vw,5.5rem); }
-.live-inner h2 { font: inherit; }
-#clock-status:not(:empty) { color: var(--accent); }
-.digits { font: 500 1rem/1.25 var(--mono); color: var(--muted); margin-top: .35rem; white-space: nowrap; }
-.digits b { color: var(--ink); font-size: clamp(1.2rem,2vw,2rem); font-weight: 500; letter-spacing: -.07em; }
-.deadline { border-left: 1px solid var(--line); padding-left: clamp(1.2rem,3vw,3rem); }
+.live-inner { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 2rem; padding: 1.4rem clamp(1.2rem,4.3vw,5.5rem); }
+.live-group { width: fit-content; margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .65rem; }
+#clock-status:not(:empty) { color: var(--accent); font: 500 .82rem/1.4 var(--mono); }
+.digits { font: 500 .875rem/1.3 var(--mono); color: var(--muted); white-space: nowrap; }
+.digits b { color: var(--ink); font-size: clamp(1.25rem,1.9vw,1.8rem); font-weight: 500; letter-spacing: -.04em; }
+#clock-fallback { color: var(--ink); font: 500 .875rem/1.5 var(--mono); }
+.deadline + .deadline { border-left: 1px solid var(--line); padding-left: clamp(1.2rem,3vw,3rem); }
 .deadline time { display: block; margin-top: .15rem; font-weight: 600; font-size: clamp(.95rem,1.3vw,1.2rem); }
 .deadline small { display: block; color: var(--muted); font-size: .8rem; }
 .resources { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; padding: 2.8rem clamp(1.2rem,4.3vw,5.5rem); }
@@ -174,6 +175,12 @@ legend { padding: 0; margin-bottom: .5rem; font-size: .875rem; }
 .original-links, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 1.2rem; }
 .original-links a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent); font-weight: 600; }
 footer { justify-content: space-between; padding: 1rem clamp(1.2rem,4.3vw,5.5rem); border-top: 1px solid var(--line); color: var(--muted); font-size: .75rem; }
+
+@media (max-width: 64rem) {
+  .live-group { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .8rem; width: 100%; margin-top: .65rem; padding-top: .4rem; }
+  .live-group .digits b { font-size: 1.1rem; }
+  .intro .live-group h2 { margin: 0; }
+}
 
 @media (max-width: 64rem) and (min-width: 47.01rem) {
   .workbench { grid-template-columns: minmax(0,1fr) 17.5rem; }
@@ -217,9 +224,7 @@ footer { justify-content: space-between; padding: 1rem clamp(1.2rem,4.3vw,5.5rem
   .notification-toggle { margin: 0 0 .55rem; }
   .print-note { margin-top: .65rem; }
   .live-inner { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
-  .live-group { grid-column: 1 / -1; }
-  .digits b { font-size: 1.65rem; }
-  .deadline { border: 0; padding: 0; }
+  .deadline + .deadline { border: 0; padding: 0; }
   .resources { grid-template-columns: 1fr; gap: 1.8rem; padding-block: 1.8rem; }
 }
 @media (max-width: 23rem) {

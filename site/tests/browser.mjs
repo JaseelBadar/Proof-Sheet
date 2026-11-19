@@ -40,6 +40,10 @@ async function checkLayout(page, width) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, "page fits viewport");
   assert.ok(await page.locator("#proof-image").evaluate(el => el.getBoundingClientRect().width > 185));
   assert.ok(await page.evaluate(() => document.fonts.check('700 1em "Barlow Condensed"')));
+  assert.ok(await page.locator("#clock").evaluate(clock => {
+    const box = clock.getBoundingClientRect();
+    return box.height > 0 && box.top >= 0 && box.bottom <= window.innerHeight;
+  }), "live countdown is visible on the opening screen");
 }
 
 async function checkFit(page, platform) {

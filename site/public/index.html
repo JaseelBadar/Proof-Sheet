@@ -28,6 +28,15 @@
           <p class="eyebrow"><span class="short-rule"></span> Handshake countdown</p>
           <h1 id="title">Last <span>Stub</span></h1>
           <p class="description">One tab per day. Orange marks submission.</p>
+          <div id="live-countdown" class="live-group">
+            <h2 class="eyebrow" id="countdown-title">Live countdown</h2>
+            <time id="clock-fallback" datetime="2026-11-24T07:59:00Z">Closes 24 Nov · 13:29 IST</time>
+            <div id="clock" role="timer" aria-label="Time until entry closes" aria-live="off" hidden>
+              <span class="sr-only" id="clock-accessible"></span>
+              <p class="digits" aria-hidden="true"><b id="days">00</b>d <b id="hours">00</b>h <b id="minutes">00</b>m <b id="seconds">00</b>s</p>
+            </div>
+            <span id="clock-status" role="status"></span>
+          </div>
           <div class="edition-info">
             <p class="eyebrow">Selected print</p>
             <p id="edition-date">19 November 2026</p>
@@ -92,16 +101,10 @@
       </section>
     </div>
 
-    <section class="live-strip" aria-labelledby="countdown-title">
+    <section class="live-strip" aria-label="Submission dates">
       <div class="live-inner">
-        <div class="live-group"><div class="eyebrow"><h2 id="countdown-title">Live countdown</h2><span id="clock-status" role="status"></span></div>
-          <p id="clock-fallback">See the official closing time.</p>
-          <div id="clock" role="timer" aria-live="off" hidden><span class="sr-only" id="clock-accessible"></span>
-            <p class="digits" aria-hidden="true"><b id="days">00</b>d <b id="hours">00</b>h <b id="minutes">00</b>m <b id="seconds">00</b>s</p>
-          </div>
-        </div>
-        <div class="deadline"><h3 class="eyebrow">Entry closes</h3><time datetime="2026-11-24T07:59:00Z">24 Nov 2026 · 13:29 IST</time><small>23 Nov · 23:59 PST</small></div>
-        <div class="deadline"><h3 class="eyebrow">Submission target</h3><time datetime="2026-11-23T12:30:00Z">23 Nov 2026 · 18:00 IST</time></div>
+        <div class="deadline"><h2 class="eyebrow">Entry closes</h2><time datetime="2026-11-24T07:59:00Z">24 Nov 2026 · 13:29 IST</time><small>23 Nov · 23:59 PST</small></div>
+        <div class="deadline"><h2 class="eyebrow">Submission target</h2><time datetime="2026-11-23T12:30:00Z">23 Nov 2026 · 18:00 IST</time></div>
       </div>
     </section>
     <div class="resources">
