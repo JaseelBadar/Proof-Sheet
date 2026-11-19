@@ -1,6 +1,6 @@
 # Proof Sheet project state
 
-Last updated November 19, 2026 (IST). Phase 07 is a review candidate on `design/phase-07-last-stub`, based on the Phase 06 deployment branch.
+Last updated November 19, 2026 (IST). The [Phase 09 permanent Day and Night iPhone wallpapers](wallpaper/last-stub/permanent/README.md) are ready for the [installed-device gate](wallpaper/last-stub/permanent/HARDWARE.md) on `design/phase-09-hardware-fit`. Their parent is Phase 07 at `740a573`. The companion continues to serve the dated sequence during hardware review.
 
 ## Phase 07 candidate
 
