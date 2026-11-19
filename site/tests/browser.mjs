@@ -208,6 +208,30 @@ try {
   assert.ok((await daily.locator("#download").getAttribute("href")).includes("-01-"));
   console.log("Daily rollover, pinned selection, resuming the current print and archive passed.");
 
+  const keyboard = await browser.newPage({ viewport: { width: 393, height: 852 } });
+  await keyboard.clock.setFixedTime(new Date(DEADLINE - 5 * day));
+  await loaded(keyboard);
+  const earlier = keyboard.locator("[data-edition='05']");
+  const later = keyboard.locator("[data-edition='01']");
+  await later.focus();
+  await keyboard.keyboard.press("Enter");
+  const follow = keyboard.locator("#follow-print");
+  await follow.waitFor();
+  await follow.focus();
+  await keyboard.keyboard.press("Enter");
+  await follow.waitFor({ state: "hidden" });
+  assert.ok(await earlier.evaluate(el => el === document.activeElement));
+  await keyboard.setViewportSize({ width: 768, height: 852 });
+  await keyboard.locator("#proof-controls #edition-picker").waitFor();
+  assert.ok(await earlier.evaluate(el => el === document.activeElement));
+  await keyboard.setViewportSize({ width: 320, height: 700 });
+  await keyboard.locator("#mobile-editions #edition-picker").waitFor();
+  assert.ok(await earlier.evaluate(el => el === document.activeElement));
+  await keyboard.addStyleTag({ content: ":root { font-size: 32px; }" });
+  assert.equal(await keyboard.evaluate(() => document.documentElement.scrollWidth), 320);
+  await keyboard.close();
+  console.log("Keyboard focus and narrow layout with enlarged text passed.");
+
   const race = await browser.newPage();
   await race.clock.setFixedTime(new Date(DEADLINE - 5 * day));
   await loaded(race);

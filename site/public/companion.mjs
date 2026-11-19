@@ -60,12 +60,16 @@ function startPreview() {
   function showSeriesState() {
     const onLive = applied.edition === live.edition;
     document.getElementById("edition-state").textContent = onLive ? periodLabel[live.period] : "Previewing";
+    const returningWithFocus = document.activeElement === followButton;
     followButton.hidden = onLive && following;
     const returnLabel = { current: "Show current print", archive: "Show final print", upcoming: "Show first print" };
     followButton.textContent = onLive && !following ? "Follow countdown" : returnLabel[live.period];
     for (const button of buttons) {
       if (button.dataset.edition === live.edition && live.period === "current") button.setAttribute("aria-current", "date");
       else button.removeAttribute("aria-current");
+    }
+    if (returningWithFocus && followButton.hidden) {
+      buttons.find(button => button.dataset.edition === live.edition).focus({ preventScroll: true });
     }
   }
 
@@ -129,8 +133,11 @@ function startPreview() {
   const mobileEditions = document.getElementById("mobile-editions");
   const narrow = window.matchMedia("(max-width: 47rem)");
   function positionEditions() {
-    if (narrow.matches) mobileEditions.append(editionPicker);
-    else controls.prepend(editionPicker);
+    const destination = narrow.matches ? mobileEditions : controls;
+    if (editionPicker.parentElement === destination) return;
+    const focused = document.activeElement;
+    destination.prepend(editionPicker);
+    if (editionPicker.contains(focused)) focused.focus();
   }
   positionEditions();
   narrow.addEventListener("change", positionEditions);
