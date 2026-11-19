@@ -1,6 +1,6 @@
 # Proof Sheet
 
-Proof Sheet is a dated iPhone 15 Pro lock screen for Handshake’s **Your Deadline, Your Design: Create a Countdown Lock Screen** challenge. Its five-division vermilion ink band recedes as the deadline approaches. The next action holds its place below the band.
+Proof Sheet is a set of dated lock screens for Handshake’s **Your Deadline, Your Design: Create a Countdown Lock Screen** challenge. The Phase 07 candidate, **Last Stub**, counts down with dated tear-off tabs. Compare the [design directions](design/Phase_07_Design_Review.md), inspect the [five-day sequence](design/Last_Stub_Proofs.png), or install a [native print](wallpaper/last-stub/exports/). The original vermilion editions are archived below.
 
 | Start here | Location |
 | --- | --- |

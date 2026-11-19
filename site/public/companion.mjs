@@ -1,107 +1,162 @@
-import { remainingAt } from "./countdown.mjs";
+import { printAt, remainingAt } from "./countdown.mjs";
+import schedule from "./assets/last-stub/editions.mjs";
 
-function startClock() {
+function startClock(syncPrint) {
   const clock = document.getElementById("clock");
-  const fallback = document.getElementById("clock-fallback");
-  const clockStatus = document.getElementById("clock-status");
   const accessible = document.getElementById("clock-accessible");
-  const band = document.getElementById("live-ink");
-  const fill = document.getElementById("ink-fill");
+  const status = document.getElementById("clock-status");
   const units = ["days", "hours", "minutes", "seconds"];
-  const fields = units.map((unit) => document.getElementById(unit));
   let tick;
-
-  function render(animate) {
-    const remaining = remainingAt(Date.now());
-    units.forEach((unit, index) => {
-      const value = String(remaining[unit]).padStart(2, "0");
-      if (fields[index].textContent !== value) fields[index].textContent = value;
-    });
-
-    const clockText = units.map((unit) => {
-      const value = remaining[unit];
-      return `${value} ${value === 1 ? unit.slice(0, -1) : unit}`;
-    }).join(", ");
-    if (accessible.textContent !== clockText) accessible.textContent = clockText;
-
-    band.classList.toggle("is-live", animate);
-    band.classList.toggle("is-closed", remaining.expired);
-    fill.style.transform = `scaleX(${remaining.ink})`;
-    const status = remaining.expired ? "Entry closed" : "";
-    if (clockStatus.textContent !== status) clockStatus.textContent = status;
-
-    if (document.hidden) return;
-    const toBoundary = remaining.milliseconds % 1000 || 1000;
-    const delay = remaining.expired ? 15_000 : Math.max(16, toBoundary);
-    tick = window.setTimeout(() => render(true), delay);
-  }
 
   function sync() {
     window.clearTimeout(tick);
-    if (!document.hidden) render(false);
+    if (document.hidden) return;
+    const now = Date.now();
+    const remaining = remainingAt(now);
+    syncPrint(now);
+    const description = units.map(unit => {
+      const value = remaining[unit];
+      const field = document.getElementById(unit);
+      const text = String(value).padStart(2, "0");
+      if (field.textContent !== text) field.textContent = text;
+      return `${value} ${value === 1 ? unit.slice(0, -1) : unit}`;
+    }).join(", ");
+    if (accessible.textContent !== description) accessible.textContent = description;
+    const message = remaining.expired ? "Entry closed" : "";
+    if (status.textContent !== message) status.textContent = message;
+    if (!remaining.expired) tick = window.setTimeout(sync, Math.max(16, remaining.milliseconds % 1000 || 1000));
   }
 
-  render(false);
+  sync();
   clock.hidden = false;
-  band.hidden = false;
-  fallback.hidden = true;
+  document.getElementById("clock-fallback").hidden = true;
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("focus", sync);
   window.addEventListener("pageshow", sync);
   window.addEventListener("pagehide", () => window.clearTimeout(tick));
 }
 
+const dates = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" });
+const systemDates = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long" });
+const periodLabel = { current: "Current print", upcoming: "First print", archive: "Archived print" };
+const platforms = {
+  iphone: { name: "iPhone 15 Pro", width: 1179, height: 2556 },
+  android: { name: "Android 20:9", width: 1080, height: 2400 },
+};
+
 function startPreview() {
   const controls = document.getElementById("proof-controls");
+  const device = document.getElementById("device");
   const image = document.getElementById("proof-image");
-  const caption = document.getElementById("proof-caption");
   const status = document.getElementById("preview-status");
-  const buttons = [...controls.querySelectorAll("[data-edition]")];
+  const applied = { edition: "05", palette: "day", platform: "iphone" };
+  let requested = { ...applied };
+  let requestNumber = 0;
+  const buttons = [...controls.querySelectorAll(".edition, .pair button")];
+  const followButton = document.getElementById("follow-print");
+  let live;
+  let following = true;
 
-  const editions = {
-    five: {
-      file: "Proof_Sheet_05_Days_iPhone_Preview.png",
-      label: "Five-day edition",
-      alt: "Five-day Proof Sheet lock screen. The red ink fills all five divisions. Next action is to test on iPhone by November 20.",
-    },
-    one: {
-      file: "Proof_Sheet_01_Day_iPhone_Preview.png",
-      label: "One-day edition",
-      alt: "One-day Proof Sheet lock screen. One of five ink divisions is red. Next action is to submit the entry by 18:00 IST.",
-    },
-  };
+  function showSeriesState() {
+    const onLive = applied.edition === live.edition;
+    document.getElementById("edition-state").textContent = onLive ? periodLabel[live.period] : "Previewing";
+    const returningWithFocus = document.activeElement === followButton;
+    followButton.hidden = onLive && following;
+    const returnLabel = { current: "Show current print", archive: "Show final print", upcoming: "Show first print" };
+    followButton.textContent = onLive && !following ? "Follow countdown" : returnLabel[live.period];
+    for (const button of buttons) {
+      if (button.dataset.edition === live.edition && live.period === "current") button.setAttribute("aria-current", "date");
+      else button.removeAttribute("aria-current");
+    }
+    if (returningWithFocus && followButton.hidden) {
+      buttons.find(button => button.dataset.edition === live.edition).focus({ preventScroll: true });
+    }
+  }
 
-  let selected = "five";
-  let request = 0;
-  buttons.forEach((button) => button.addEventListener("click", () => {
-    const key = button.dataset.edition;
-    const edition = editions[key];
-    const token = ++request;
-
-    if (key === selected) {
-      status.textContent = "";
+  async function select(key, value) {
+    requested = { ...requested, [key]: value };
+    const next = requested;
+    const number = ++requestNumber;
+    const stem = `last-stub-${next.edition}-${next.palette}-${next.platform}`;
+    const source = `assets/last-stub/previews/${stem}.webp`;
+    const preload = new Image();
+    preload.src = source;
+    try {
+      await preload.decode();
+    } catch {
+      if (number !== requestNumber) return;
+      requested = { ...applied };
+      status.classList.remove("sr-only");
+      status.textContent = "The new print could not load. Select it again to retry.";
+      showSeriesState();
       return;
     }
+    if (number !== requestNumber) return;
+    Object.assign(applied, next);
+    const edition = schedule.find(item => item.days === Number(next.edition));
+    const platform = platforms[next.platform];
+    const snapshot = new Date(edition.snapshot);
+    const action = `${edition.action} · ${edition.action_date.replace("NOV", "Nov")}`;
+    image.width = platform.width;
+    image.height = platform.height;
+    image.src = source;
+    image.alt = `${edition.days}-day print. ${edition.days} dated ${edition.days === 1 ? "tab remains" : "tabs remain"}, including the orange Submit tab. Entry closes November 24 at 13:29 IST. ${action}.`;
+    device.dataset.platform = next.platform;
+    device.dataset.stock = next.palette;
+    device.querySelector(".system-date").textContent = systemDates.format(snapshot);
+    document.getElementById("proof-caption").textContent = `${platform.name} · simulated lock screen`;
+    document.getElementById("edition-date").textContent = dates.format(snapshot);
+    document.getElementById("edition-action").textContent = action;
+    document.getElementById("download").href = `assets/last-stub/exports/${stem}.png`;
+    document.getElementById("file-info").textContent = `PNG · ${platform.width} × ${platform.height} px`;
+    for (const button of buttons) {
+      const [setting] = Object.keys(button.dataset);
+      button.setAttribute("aria-pressed", String(next[setting] === button.dataset[setting]));
+    }
+    status.classList.add("sr-only");
+    status.textContent = `${edition.days}-day print, ${next.palette} stock, ${platform.name}. ${action}.`;
+    showSeriesState();
+  }
 
-    const source = `assets/previews/${edition.file}`;
-    const nextImage = new Image();
-    nextImage.onload = () => {
-      if (token !== request) return;
-      image.src = source;
-      image.alt = edition.alt;
-      caption.textContent = `iPhone 15 Pro simulation · ${edition.label}`;
-      buttons.forEach((control) => control.setAttribute("aria-pressed", String(control === button)));
-      selected = key;
-      status.textContent = `${edition.label} preview displayed.`;
-    };
-    nextImage.onerror = () => {
-      if (token === request) status.textContent = "The preview could not load. The original PNG is still available below.";
-    };
-    nextImage.src = source;
-  }));
-
+  for (const button of buttons) {
+    const [key] = Object.keys(button.dataset);
+    button.addEventListener("click", () => {
+      if (key === "edition") following = button.dataset.edition === live.edition;
+      select(key, button.dataset[key]);
+    });
+  }
+  followButton.addEventListener("click", () => {
+    following = true;
+    select("edition", live.edition);
+  });
+  const editionPicker = document.getElementById("edition-picker");
+  const mobileEditions = document.getElementById("mobile-editions");
+  const narrow = window.matchMedia("(max-width: 47rem)");
+  function positionEditions() {
+    const destination = narrow.matches ? mobileEditions : controls;
+    if (editionPicker.parentElement === destination) return;
+    const focused = document.activeElement;
+    destination.prepend(editionPicker);
+    if (editionPicker.contains(focused)) focused.focus();
+  }
+  positionEditions();
+  narrow.addEventListener("change", positionEditions);
+  const notifications = document.getElementById("notifications");
+  notifications.addEventListener("click", () => {
+    const on = device.dataset.notifications !== "on";
+    device.dataset.notifications = on ? "on" : "off";
+    notifications.setAttribute("aria-pressed", String(on));
+  });
   controls.hidden = false;
+  function syncPrint(now) {
+    const next = printAt(now);
+    if (live?.edition === next.edition && live.period === next.period) return;
+    live = next;
+    showSeriesState();
+    if (following && requested.edition !== live.edition) select("edition", live.edition);
+  }
+  syncPrint(Date.now());
+  return syncPrint;
 }
 
-startClock();
-startPreview();
+startClock(startPreview());

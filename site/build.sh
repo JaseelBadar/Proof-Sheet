@@ -24,6 +24,22 @@ for file in Newsreader.ttf Newsreader-OFL.txt IBMPlexMono-Medium.ttf IBMPlexMono
   cp -- "wallpaper/source/assets/fonts/$file" "$stage/assets/fonts/"
 done
 
+for file in BarlowCondensed-Bold.ttf BarlowCondensed-OFL.txt; do
+  cp -- "wallpaper/last-stub/fonts/$file" "$stage/assets/fonts/"
+done
+
+mkdir -p -- "$stage/assets/last-stub/"{exports,previews}
+cp -- wallpaper/last-stub/editions.mjs "$stage/assets/last-stub/"
+for edition in 01 02 03 04 05; do
+  for palette in day night; do
+    for device in iphone android; do
+      stem="last-stub-$edition-$palette-$device"
+      cp -- "wallpaper/last-stub/exports/$stem.png" "$stage/assets/last-stub/exports/"
+      cp -- "wallpaper/last-stub/previews/$stem.webp" "$stage/assets/last-stub/previews/"
+    done
+  done
+done
+
 (
   cd -- "$stage"
   sha256sum -c "$site_dir/assets.sha256"
