@@ -1,6 +1,6 @@
 # Proof Sheet companion
 
-The companion opens on the one-day Last Stub print. Edition, stock and device select a matching preview and native download. Notification overlays belong to the web simulation. The live clock counts down separately to `2026-11-24T07:59:00Z`. The eight candidate PNGs and two original downloads remain available after the cutoff.
+The companion follows the dated print for the official UTC countdown. It shows the first print before the series begins, advances at 13:29 IST on each issue date, and opens the final print as an archive after expiry. Selecting a different day pins it until the viewer returns to the current print. Edition, stock and device select a matching preview and native download. Notification overlays belong to the web simulation. The live clock counts down separately to `2026-11-24T07:59:00Z`. The twenty candidate PNGs and two original downloads remain available after the cutoff.
 
 ```sh
 bash site/build.sh

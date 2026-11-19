@@ -1,6 +1,7 @@
-import { remainingAt } from "./countdown.mjs";
+import { printAt, remainingAt } from "./countdown.mjs";
+import schedule from "./assets/last-stub/editions.mjs";
 
-function startClock() {
+function startClock(syncPrint) {
   const clock = document.getElementById("clock");
   const accessible = document.getElementById("clock-accessible");
   const status = document.getElementById("clock-status");
@@ -10,7 +11,9 @@ function startClock() {
   function sync() {
     window.clearTimeout(tick);
     if (document.hidden) return;
-    const remaining = remainingAt(Date.now());
+    const now = Date.now();
+    const remaining = remainingAt(now);
+    syncPrint(now);
     const description = units.map(unit => {
       const value = remaining[unit];
       const field = document.getElementById(unit);
@@ -33,10 +36,9 @@ function startClock() {
   window.addEventListener("pagehide", () => window.clearTimeout(tick));
 }
 
-const editions = {
-  "01": { name: "One-day", weekday: "Monday", date: "23 November", action: "Submit the entry by 18:00 IST.", tabs: "One tab remains for November 23." },
-  "05": { name: "Five-day", weekday: "Thursday", date: "19 November", action: "Test on iPhone by November 20.", tabs: "Five tabs remain, dated November 19 to 23." },
-};
+const dates = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" });
+const systemDates = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long" });
+const periodLabel = { current: "Current print", upcoming: "First print", archive: "Archived print" };
 const platforms = {
   iphone: { name: "iPhone 15 Pro", width: 1179, height: 2556 },
   android: { name: "Android 20:9", width: 1080, height: 2400 },
@@ -47,10 +49,25 @@ function startPreview() {
   const device = document.getElementById("device");
   const image = document.getElementById("proof-image");
   const status = document.getElementById("preview-status");
-  const applied = { edition: "01", palette: "day", platform: "iphone" };
+  const applied = { edition: "05", palette: "day", platform: "iphone" };
   let requested = { ...applied };
   let requestNumber = 0;
-  const buttons = [...controls.querySelectorAll("fieldset button")];
+  const buttons = [...controls.querySelectorAll(".edition, .pair button")];
+  const followButton = document.getElementById("follow-print");
+  let live;
+  let following = true;
+
+  function showSeriesState() {
+    const onLive = applied.edition === live.edition;
+    document.getElementById("edition-state").textContent = onLive ? periodLabel[live.period] : "Previewing";
+    followButton.hidden = onLive && following;
+    const returnLabel = { current: "Show current print", archive: "Show final print", upcoming: "Show first print" };
+    followButton.textContent = onLive && !following ? "Follow countdown" : returnLabel[live.period];
+    for (const button of buttons) {
+      if (button.dataset.edition === live.edition && live.period === "current") button.setAttribute("aria-current", "date");
+      else button.removeAttribute("aria-current");
+    }
+  }
 
   async function select(key, value) {
     requested = { ...requested, [key]: value };
@@ -67,22 +84,25 @@ function startPreview() {
       requested = { ...applied };
       status.classList.remove("sr-only");
       status.textContent = "The new print could not load. Select it again to retry.";
+      showSeriesState();
       return;
     }
     if (number !== requestNumber) return;
     Object.assign(applied, next);
-    const edition = editions[next.edition];
+    const edition = schedule.find(item => item.days === Number(next.edition));
     const platform = platforms[next.platform];
+    const snapshot = new Date(edition.snapshot);
+    const action = `${edition.action} · ${edition.action_date.replace("NOV", "Nov")}`;
     image.width = platform.width;
     image.height = platform.height;
     image.src = source;
-    image.alt = `${edition.name} print. ${edition.tabs} Entry closes November 24 at 13:29 IST. ${edition.action}`;
+    image.alt = `${edition.days}-day print. ${edition.days} dated ${edition.days === 1 ? "tab remains" : "tabs remain"}, including the orange Submit tab. Entry closes November 24 at 13:29 IST. ${action}.`;
     device.dataset.platform = next.platform;
     device.dataset.stock = next.palette;
-    device.querySelector(".system-date").textContent = `${edition.weekday}, ${edition.date}`;
+    device.querySelector(".system-date").textContent = systemDates.format(snapshot);
     document.getElementById("proof-caption").textContent = `${platform.name} · simulated lock screen`;
-    document.getElementById("edition-date").textContent = `${edition.date} 2026`;
-    document.getElementById("edition-action").textContent = edition.action;
+    document.getElementById("edition-date").textContent = dates.format(snapshot);
+    document.getElementById("edition-action").textContent = action;
     document.getElementById("download").href = `assets/last-stub/exports/${stem}.png`;
     document.getElementById("file-info").textContent = `PNG · ${platform.width} × ${platform.height} px`;
     for (const button of buttons) {
@@ -90,13 +110,21 @@ function startPreview() {
       button.setAttribute("aria-pressed", String(next[setting] === button.dataset[setting]));
     }
     status.classList.add("sr-only");
-    status.textContent = `${edition.name} print, ${next.palette} stock, ${platform.name}. ${edition.action}`;
+    status.textContent = `${edition.days}-day print, ${next.palette} stock, ${platform.name}. ${action}.`;
+    showSeriesState();
   }
 
   for (const button of buttons) {
     const [key] = Object.keys(button.dataset);
-    button.addEventListener("click", () => select(key, button.dataset[key]));
+    button.addEventListener("click", () => {
+      if (key === "edition") following = button.dataset.edition === live.edition;
+      select(key, button.dataset[key]);
+    });
   }
+  followButton.addEventListener("click", () => {
+    following = true;
+    select("edition", live.edition);
+  });
   const editionPicker = document.getElementById("edition-picker");
   const mobileEditions = document.getElementById("mobile-editions");
   const narrow = window.matchMedia("(max-width: 47rem)");
@@ -113,7 +141,15 @@ function startPreview() {
     notifications.setAttribute("aria-pressed", String(on));
   });
   controls.hidden = false;
+  function syncPrint(now) {
+    const next = printAt(now);
+    if (live?.edition === next.edition && live.period === next.period) return;
+    live = next;
+    showSeriesState();
+    if (following && requested.edition !== live.edition) select("edition", live.edition);
+  }
+  syncPrint(Date.now());
+  return syncPrint;
 }
 
-startClock();
-startPreview();
+startClock(startPreview());

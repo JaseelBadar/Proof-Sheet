@@ -82,7 +82,7 @@ async function audit(page) {
 async function checkPrints(page) {
   for (const platform of ["android", "iphone"]) {
     await select(page, "platform", platform);
-    for (const edition of ["05", "01"]) {
+    for (const edition of ["05", "04", "03", "02", "01"]) {
       await select(page, "edition", edition);
       for (const palette of ["night", "day"]) {
         await select(page, "palette", palette);
@@ -113,7 +113,7 @@ try {
     await checkFit(page, "iphone");
     assert.equal(await page.locator("#days").textContent(), "05");
     if (width === 393 || width === 1440) {
-      await page.screenshot({ path: `${evidence}/${width}-one-day.png` });
+      await page.screenshot({ path: `${evidence}/${width}-opening-print.png` });
       await page.keyboard.press("Tab");
       assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to main content");
       // Reach the edition with keyboard navigation through the real document order.
@@ -125,6 +125,9 @@ try {
       await page.locator("#notifications").click();
       await checkFit(page, "iphone");
       await page.screenshot({ path: `${evidence}/${width}-five-days.png`, fullPage: true });
+      await select(page, "edition", "01");
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: `${evidence}/${width}-one-day.png` });
     }
     if (width === 393) {
       await checkPrints(page);
@@ -181,21 +184,42 @@ try {
   assert.equal(await live.locator("#clock-status").textContent(), "Entry closed");
   console.log("JavaScript-disabled and exact cutoff checks passed.");
 
+  const daily = await browser.newPage({ timezoneId: "Pacific/Honolulu" });
+  const boundary = DEADLINE - 4 * day;
+  await daily.clock.install({ time: new Date(boundary - 20_000) });
+  await daily.clock.pauseAt(new Date(boundary - 1000));
+  await loaded(daily);
+  await daily.clock.runFor(1000);
+  await daily.waitForFunction(() => document.getElementById("download").href.includes("-04-"));
+  assert.equal(await daily.locator("#edition-date").textContent(), "20 November 2026");
+  await select(daily, "edition", "02");
+  await daily.clock.fastForward(day);
+  assert.ok((await daily.locator("#download").getAttribute("href")).includes("-02-"));
+  assert.equal(await daily.locator("#edition-state").textContent(), "Previewing");
+  await daily.locator("#follow-print").click();
+  await daily.waitForFunction(() => document.getElementById("download").href.includes("-03-"));
+  assert.equal(await daily.locator("#edition-action").textContent(), "Verify project link · 22 Nov");
+  await daily.clock.fastForward(3 * day);
+  await daily.waitForFunction(() => document.getElementById("edition-state").textContent === "Archived print");
+  assert.ok((await daily.locator("#download").getAttribute("href")).includes("-01-"));
+  console.log("Daily rollover, pinned selection, resuming the current print and archive passed.");
+
   const race = await browser.newPage();
+  await race.clock.setFixedTime(new Date(DEADLINE - 5 * day));
   await loaded(race);
   let release;
   const hold = new Promise(resolve => { release = resolve; });
-  await race.route("**/last-stub-05-day-iphone.webp", async route => { await hold; await route.continue(); });
-  await race.locator("[data-edition='05']").click();
+  await race.route("**/last-stub-04-day-iphone.webp", async route => { await hold; await route.continue(); });
+  await race.locator("[data-edition='04']").click();
   await select(race, "palette", "night");
   release();
   await race.waitForLoadState("networkidle");
-  assert.ok((await race.locator("#download").getAttribute("href")).endsWith("05-night-iphone.png"));
-  await race.route("**/last-stub-05-night-android.webp", route => route.abort());
+  assert.ok((await race.locator("#download").getAttribute("href")).endsWith("04-night-iphone.png"));
+  await race.route("**/last-stub-04-night-android.webp", route => route.abort());
   await race.locator("button[data-platform='android']").click();
   await race.getByText("The new print could not load.", { exact: false }).waitFor();
   assert.equal(await race.locator("#device").getAttribute("data-platform"), "iphone");
-  await race.unroute("**/last-stub-05-night-android.webp");
+  await race.unroute("**/last-stub-04-night-android.webp");
   await select(race, "platform", "android");
   console.log("Concurrent selection, failed preview and retry passed.");
 } finally {

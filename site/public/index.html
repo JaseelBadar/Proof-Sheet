@@ -27,22 +27,22 @@
         <section class="intro" aria-labelledby="title">
           <p class="eyebrow"><span class="short-rule"></span> Handshake countdown</p>
           <h1 id="title">Last <span>Stub</span></h1>
-          <p class="description">One tear-off tab for each day left.</p>
+          <p class="description">One tab per day. Orange marks submission.</p>
           <div class="edition-info">
             <p class="eyebrow">Selected print</p>
-            <p id="edition-date">23 November 2026</p>
-            <p id="edition-action">Submit the entry by 18:00 IST.</p>
+            <p id="edition-date">19 November 2026</p>
+            <p id="edition-action">Test on iPhone · 20 Nov</p>
           </div>
         </section>
         <figure class="stage">
           <div class="device" id="device" data-platform="iphone" data-notifications="off">
             <div class="glass">
-              <img id="proof-image" src="assets/last-stub/previews/last-stub-01-day-iphone.webp"
+              <img id="proof-image" src="assets/last-stub/previews/last-stub-05-day-iphone.webp"
                 width="1179" height="2556" fetchpriority="high"
-                alt="One day left. A yellow ticket on cobalt retains one orange tab for November 23. Entry closes November 24 at 13:29 IST. Submit the entry by 18:00 IST on November 23.">
+                alt="Five days left. Four ordinary tabs and one orange Submit tab for November 23. Entry closes November 24 at 13:29 IST. Test on iPhone by November 20.">
               <div class="system" aria-hidden="true">
                 <span class="cutout"></span>
-                <div class="system-clock"><span class="system-date">Monday, 23 November</span><b>13:29</b>
+                <div class="system-clock"><span class="system-date">Thursday, 19 November</span><b>13:29</b>
                   <div class="widgets"><span class="battery-ring"></span>68%<span class="widget-rule"></span>23°</div>
                 </div>
                 <div class="notification"><span class="cal-icon">▦</span><span><small>Calendar</small><strong>Focus session</strong></span><small>now</small></div>
@@ -62,10 +62,16 @@
       <section class="inspector" aria-labelledby="print-title">
         <div class="panel-heading"><span class="ticket-icon" aria-hidden="true"></span><h2 id="print-title">Print settings</h2></div>
         <div id="proof-controls" hidden>
-          <fieldset id="edition-picker"><legend>Edition</legend>
+          <fieldset id="edition-picker"><legend>Days left</legend>
             <div class="editions">
-              <button type="button" class="edition" data-edition="05" aria-pressed="false"><span class="mini-tabs five" aria-hidden="true"></span><strong>Five days</strong><small>19 November</small></button>
-              <button type="button" class="edition" data-edition="01" aria-pressed="true"><span class="mini-tabs one" aria-hidden="true"></span><strong>One day</strong><small>23 November</small></button>
+              <button type="button" class="edition" data-edition="05" aria-label="Five days, November 19" aria-pressed="true"><strong>05</strong><small>19 Nov</small></button>
+              <button type="button" class="edition" data-edition="04" aria-label="Four days, November 20" aria-pressed="false"><strong>04</strong><small>20 Nov</small></button>
+              <button type="button" class="edition" data-edition="03" aria-label="Three days, November 21" aria-pressed="false"><strong>03</strong><small>21 Nov</small></button>
+              <button type="button" class="edition" data-edition="02" aria-label="Two days, November 22" aria-pressed="false"><strong>02</strong><small>22 Nov</small></button>
+              <button type="button" class="edition" data-edition="01" aria-label="One day, November 23" aria-pressed="false"><strong>01</strong><small>23 Nov</small></button>
+            </div>
+            <div class="series-status"><span id="edition-state">First print</span>
+              <button id="follow-print" type="button" hidden>Return to current print</button>
             </div>
           </fieldset>
           <fieldset><legend>Ink &amp; stock</legend>
@@ -76,12 +82,12 @@
           </fieldset>
           <button type="button" class="notification-toggle" id="notifications" aria-pressed="false">Show notifications<span aria-hidden="true" class="toggle-track"></span></button>
         </div>
-        <noscript><p>One-day print on day stock for iPhone. Enable JavaScript to select another print.</p></noscript>
-        <a class="download" id="download" download href="assets/last-stub/exports/last-stub-01-day-iphone.png">
+        <noscript><p>Five-day print on day stock for iPhone. Enable JavaScript to select another print.</p></noscript>
+        <a class="download" id="download" download href="assets/last-stub/exports/last-stub-05-day-iphone.png">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download wallpaper
         </a>
         <p class="file-info" id="file-info">PNG · 1179 × 2556 px</p>
-        <p class="print-note">Each file holds its printed date. Switch editions by installing the next print.</p>
+        <p class="print-note">The studio advances daily at 13:29 IST during the five-day run. Install the new PNG to change your lock screen.</p>
         <p role="status" id="preview-status" class="sr-only"></p>
       </section>
     </div>

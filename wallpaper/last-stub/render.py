@@ -3,6 +3,7 @@
 The original Proof Sheet edition data supplies all dated commitments.
 Coordinates use a 393-unit-wide drawing surface. Android gets its own composition.
 """
+from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from random import Random
@@ -22,6 +23,7 @@ PALETTES = {
     "night": ("#11162E", "#343951", "#FFF0C2", "#FF9C78", "#090C19"),
 }
 DEVICES = {"iphone": (1179, 2556, 250), "android": (1080, 2400, 266)}
+ORDINARY_TAB = {"day": "#F8E7A1", "night": "#494F6B"}
 SCALE = 4
 with Image.open(SOURCE.parent / "exports/Proof_Sheet_01_Day.png") as original:
     PROFILE = original.info["icc_profile"]
@@ -30,6 +32,21 @@ with Image.open(SOURCE.parent / "exports/Proof_Sheet_01_Day.png") as original:
 @lru_cache(None)
 def font(face, size):
     return ImageFont.truetype(str(FONTS[face]), round(size * SCALE))
+
+
+def daily_editions():
+    first, last = EDITIONS["editions"]
+    cutoff = datetime.fromisoformat(EDITIONS["cutoff"])
+    link_due, link_action = first["later"][0]
+    for days in range(5, 0, -1):
+        snapshot = cutoff - timedelta(days=days)
+        if days >= 4:
+            action, due = first["action"], first["action_date"]
+        elif days >= 2:
+            action, due = link_action, link_due
+        else:
+            action, due = last["action"], last["action_date"]
+        yield {"days": days, "snapshot": snapshot.isoformat(), "action": action, "action_date": due}
 
 
 def render(edition, device, light):
@@ -60,7 +77,8 @@ def render(edition, device, light):
         for n in range(5):
             x = left + n*step + dx
             if n < days:
-                rect(x, seam+dy, x+step, end+dy, tab_color)
+                color = ORDINARY_TAB[light] if n and dx == 0 else tab_color
+                rect(x, seam+dy, x+step, end+dy, color)
             else:
                 # The spent counterfoil retains the teeth of the perforation.
                 for tooth in range(8):
@@ -85,7 +103,7 @@ def render(edition, device, light):
     rect(39, 35, 354, 36, ink)
 
     label(35, 45, f"{days:02}", 135, "bold")
-    label(206, 55, "DAYS LEFT" if days == 5 else "DAY LEFT", 33, "bold")
+    label(206, 55, "DAY LEFT" if days == 1 else "DAYS LEFT", 33, "bold")
     label(207, 101, "AS OF 13:29 IST", 12)
     rect(39, 149, 354, 150, ink)
     label(39, 162, "ENTRY CLOSES", 12)
@@ -101,7 +119,11 @@ def render(edition, device, light):
         if n:
             for y in range(seam+5, end, 6):
                 rect(x-.5, y, x+.5, y+2, field)
-        label(x+step/2, seam+12, f"{23-n} NOV", 12.5, color="#221C30", anchor="mt")
+        if n:
+            label(x+step/2, seam+16, f"{23-n} NOV", 12.5, color=ink, anchor="mt")
+        else:
+            label(x+step/2, seam+6, "SUBMIT", 18, face="bold", color="#221C30", anchor="mt")
+            label(x+step/2, seam+25, "23 NOV", 12, color="#221C30", anchor="mt")
         circle(x, end, 3, field)
     circle(left+days*step, end, 3, field)
     circle(left, seam, 6, field)
@@ -118,7 +140,10 @@ def render(edition, device, light):
 if __name__ == "__main__":
     for folder in ("exports", "previews"):
         (HERE / folder).mkdir(exist_ok=True)
-    for entry in EDITIONS["editions"]:
+    schedule = list(daily_editions())
+    module = "// Generated with the dated wallpaper prints by render.py.\nexport default "
+    (HERE / "editions.mjs").write_text(module + json.dumps(schedule, indent=2) + ";\n", encoding="utf-8", newline="\n")
+    for entry in schedule:
         for platform in DEVICES:
             for palette in PALETTES:
                 render(entry, platform, palette)

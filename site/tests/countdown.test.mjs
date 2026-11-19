@@ -1,9 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEADLINE, SUBMISSION_TARGET, remainingAt } from "../public/countdown.mjs";
+import { DEADLINE, SUBMISSION_TARGET, printAt, remainingAt } from "../public/countdown.mjs";
 
 const SECOND = 1_000;
 const DAY = 86_400 * SECOND;
+
+test("each dated print starts at 13:29 IST and remains available in the archive", () => {
+  assert.deepEqual(printAt(DEADLINE - 5 * DAY - 1), { edition: "05", period: "upcoming" });
+  for (let days = 5; days >= 1; days--) {
+    const start = DEADLINE - days * DAY;
+    const expected = { edition: String(days).padStart(2, "0"), period: "current" };
+    assert.deepEqual(printAt(start), expected);
+    assert.deepEqual(printAt(start + DAY - 1), expected);
+  }
+  assert.deepEqual(printAt(DEADLINE), { edition: "01", period: "archive" });
+  assert.deepEqual(printAt(DEADLINE + 7 * DAY), { edition: "01", period: "archive" });
+});
 
 test("deadline and submission target are fixed UTC instants", () => {
   assert.equal(new Date(DEADLINE).toISOString(), "2026-11-24T07:59:00.000Z");

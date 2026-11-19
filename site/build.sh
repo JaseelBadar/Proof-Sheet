@@ -29,7 +29,8 @@ for file in BarlowCondensed-Bold.ttf BarlowCondensed-OFL.txt; do
 done
 
 mkdir -p -- "$stage/assets/last-stub/"{exports,previews}
-for edition in 01 05; do
+cp -- wallpaper/last-stub/editions.mjs "$stage/assets/last-stub/"
+for edition in 01 02 03 04 05; do
   for palette in day night; do
     for device in iphone android; do
       stem="last-stub-$edition-$palette-$device"

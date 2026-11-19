@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-19 · Daily tear-off sequence
+
+- Extended Last Stub to all five dates. The orange Submit tab has a fixed date, word and position while four ordinary tabs disappear in order.
+- Added automatic edition rollover at 13:29 IST, manual inspection, and an archived final print after the cutoff. The twenty native downloads use the same workback as the simulator.
+
 ## 2026-11-19 · Phase 07 review
 
 - Added the Last Stub tear-off editions for iPhone and Android, each in day and night stock, with a renderer, native PNGs, fast WebP previews and an inspection board.

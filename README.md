@@ -1,6 +1,6 @@
 # Proof Sheet
 
-Proof Sheet is a set of dated lock screens for Handshake’s **Your Deadline, Your Design: Create a Countdown Lock Screen** challenge. The Phase 07 candidate, **Last Stub**, counts down with dated tear-off tabs. Compare the [design directions](design/Phase_07_Design_Review.md), inspect the [device proofs](design/Last_Stub_Proofs.png), or install a [native print](wallpaper/last-stub/exports/). The original vermilion editions are archived below.
+Proof Sheet is a set of dated lock screens for Handshake’s **Your Deadline, Your Design: Create a Countdown Lock Screen** challenge. The Phase 07 candidate, **Last Stub**, counts down with dated tear-off tabs. Compare the [design directions](design/Phase_07_Design_Review.md), inspect the [five-day sequence](design/Last_Stub_Proofs.png), or install a [native print](wallpaper/last-stub/exports/). The original vermilion editions are archived below.
 
 | Start here | Location |
 | --- | --- |
