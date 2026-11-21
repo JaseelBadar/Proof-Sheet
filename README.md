@@ -1,5 +1,7 @@
 # Proof Sheet
 
+The latest iPhone 15 Pro hardware candidates are [Last Stub · Pressure Sheet](wallpaper/last-stub/full-canvas/README.md). Download [Day](wallpaper/last-stub/full-canvas/exports/last-stub-phase10-day-iphone.png) or [Night](wallpaper/last-stub/full-canvas/exports/last-stub-phase10-night-iphone.png) and follow the [physical test card](wallpaper/last-stub/full-canvas/HARDWARE.md).
+
 Proof Sheet is a set of dated lock screens for Handshake’s **Your Deadline, Your Design: Create a Countdown Lock Screen** challenge. The Phase 07 candidate, **Last Stub**, counts down with dated tear-off tabs. Compare the [design directions](design/Phase_07_Design_Review.md), inspect the [five-day sequence](design/Last_Stub_Proofs.png), or install a [native print](wallpaper/last-stub/exports/). The original vermilion editions are archived below.
 
 | Start here | Location |

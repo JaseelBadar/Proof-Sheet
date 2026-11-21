@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-21 · Phase 10 hardware candidates
+
+- Registered the two Phase 09 iPhone editor captures against the actual exported PNGs and compared two full-canvas directions.
+- Added separate Day and Night Pressure Sheet artwork with an IST-first official close, five dated milestones and a distinct Submit target. Added editable renderer, native exports, crop replays, comparison and a physical acceptance card.
+
 ## 2026-11-19 · Daily tear-off sequence
 
 - Extended Last Stub to all five dates. The orange Submit tab has a fixed date, word and position while four ordinary tabs disappear in order.
