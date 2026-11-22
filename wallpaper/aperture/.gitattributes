@@ -1,0 +1,6 @@
+.gitattributes text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+SHA256SUMS text eol=lf
+source/fonts/* -text
+source/fonts/*.txt whitespace=-blank-at-eol
