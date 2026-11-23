@@ -53,18 +53,21 @@ SYMBOLS = {
 }
 
 
+def print_symbol(draw, key, x, y, scale, ink):
+    for outline in SYMBOLS[key]:
+        rule(draw, [(x + px * scale, y + py * scale) for px, py in outline], ink, 4.3)
+
+
 def close_layer():
     plate = Image.new("RGBA", (SIZE[0] * SUPER, SIZE[1] * SUPER))
     d = ImageDraw.Draw(plate)
-    label(d, "HANDSHAKE CLOSES", 229, 1432, 29, 680, PAPER)
-    label(d, "24", 220, 1477, 280, 732, "#C25983")   # Separate, offset ink pass.
-    label(d, "24", 214, 1467, 280, 732, ACID)
-    label(d, "NOV", 875, 1472, 61, 697, PAPER, "rt")
-    label(d, "13:29", 829, 1527, 52, 723, PAPER, "rt")
-    label(d, "IST", 877, 1546, 22, 652, PAPER, "rt")
-    rule(d, [(666, 1588), (877, 1588)], "#BAA0E9", 2)
-    label(d, "SUBMIT 23 NOV", 877, 1602, 23, 670, CORAL, "rt")
-    label(d, "18:00 IST", 877, 1635, 40, 720, PAPER, "rt")
+    label(d, "HANDSHAKE CLOSES", 228, 1443, 29, 675, PAPER)
+    label(d, "24", 222, 1484, 307, 721, "#AC4A78")  # Offset second ink pass.
+    label(d, "24", 217, 1477, 307, 721, ACID)
+    label(d, "NOV", 880, 1494, 74, 698, PAPER, "rt")
+    rule(d, [(685, 1564), (880, 1564)], "#9C83DA", 1.5)
+    label(d, "13:29", 880, 1581, 60, 721, PAPER, "rt")
+    label(d, "IST", 880, 1636, 26, 655, CYAN, "rt")
     return plate.resize(SIZE, Image.Resampling.LANCZOS)
 
 
@@ -72,14 +75,16 @@ def workback_layer():
     plate = Image.new("RGBA", (SIZE[0] * SUPER, SIZE[1] * SUPER))
     d = ImageDraw.Draw(plate)
     for x, day, name, key, ink in (
-        (322, "20", "TEST FIT", "fit", ACID),
-        (474, "22", "VERIFY LINK", "link", CYAN),
-        (646, "23", "SUBMIT", "submit", CORAL),
+        (322, "20", "Test fit", "fit", ACID),
+        (470, "22", "Verify link", "link", CYAN),
     ):
-        for outline in SYMBOLS[key]:
-            rule(d, [(x + px * 1.30, 2169 + py * 1.30) for px, py in outline], ink, 4.35)
-        label(d, day, x + 62, 2175, 51, 716, ink)
-        label(d, name, x, 2230, 23, 650, PAPER)
+        print_symbol(d, key, x, 2170, 1.48, ink)
+        label(d, day, x + 67, 2181, 49, 709, ink)
+        label(d, name, x, 2233, 26, 647, PAPER)
+    print_symbol(d, "submit", 618, 2169, 1.34, CORAL)
+    label(d, "18:00", 668, 2177, 38, 703, CORAL)
+    label(d, "IST", 769, 2209, 17, 653, CORAL, "rt")
+    label(d, "23 · Submit", 619, 2234, 24, 647, PAPER)
     return plate.resize(SIZE, Image.Resampling.LANCZOS)
 
 

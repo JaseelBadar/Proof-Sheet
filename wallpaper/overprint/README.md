@@ -1,6 +1,6 @@
 # Overprint
 
-An edge-to-edge chronograph print for the iPhone 15 Pro. The illustrated gear train runs under the native clock and continues behind both information bands. Large lime deadline figures and an offset coral plate separate the main date from the cream official time. The lower band uses crop, link and upload symbols for the dated workback.
+An edge-to-edge chronograph print for the iPhone 15 Pro. An eccentric winding arm links the upper clock area with the original gear train. A wider middle plate is reserved for the close. The deeper lower plate carries larger crop, link and upload marks and the submission time alongside the Submit step.
 
 - [Clean native PNG](exports/overprint-iphone-15-pro.png)
 - [Full canvas](review/overprint-full-canvas.jpg)
@@ -23,4 +23,4 @@ python -B source/verify.py
 
 The source SVG is editable, and `artwork.py` contains its gear paths, hatching, and plate colors. The poster figures use the included Syne and [SIL Open Font License](source/fonts/Syne-OFL.txt). The clean file is opaque 8-bit RGB at 1179 × 2556 with the embedded kit sRGB profile. The original file and proofs are hashed in [SHA256SUMS](SHA256SUMS). The simulated UI appears in the labeled review JPEG.
 
-The verifier replays six crop transforms with 27 zoom and positioning perturbations each. The deadline and target sit above the modeled collapsed stack. The action row sits below that stack and above or between the shortcut fixtures. The real iPhone import, brightness, usual clock and notification geometry require physical inspection.
+The verifier replays six crop transforms with 27 zoom and positioning perturbations each. The deadline sits above the modeled collapsed stack. The action row and submission target sit below that stack and between the shortcut fixtures. A taller stack may cover part of the lower plate. The real iPhone import, brightness, usual clock and notification geometry require physical inspection.

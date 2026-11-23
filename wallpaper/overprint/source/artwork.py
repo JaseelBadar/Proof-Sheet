@@ -133,6 +133,27 @@ def calibration_edge(x, y, end, color):
     return "".join(marks)
 
 
+def escapement():
+    """An eccentric winding arm with inset slots and mechanical anchors."""
+    web = ("M-30,957 C89,939 139,887 192,835 C252,776 324,735 421,735 "
+           "L573,747 Q631,748 664,786 L707,839 L669,867 "
+           "Q628,813 590,810 L411,792 C321,789 263,822 209,875 "
+           "C136,947 70,1005 -30,1012Z")
+    layers = [
+        f'<g transform="translate(5 10)">{shape(web, "#2b1d69")}</g>',
+        shape(web, "#4d3e9e", 'stroke="#7461c0" stroke-width="2.5"'),
+        stroke("M-23,975 C83,958 153,908 202,855 C266,795 322,762 397,758 L562,767 Q609,769 642,806",
+               "#8975cd", 4),
+        stroke("M-28,982 C83,967 155,913 205,860 C266,803 322,769 397,766 L562,775 Q609,776 637,806",
+               "#302567", 8),
+    ]
+    for x, y, angle in ((127, 915, -38), (242, 815, -33), (354, 770, -10), (502, 778, 5), (600, 796, 32)):
+        layers.append(screw(x, y, 10, "#9B8BD3", "#3b2b83", angle))
+    layers.extend((ring(665, 839, 30, "#2c215e", 11), ring(665, 839, 26, "#9c86d6", 3),
+                   circle(665, 839, 15, "#3e2c86"), ring(665, 839, 8, "#7767ba", 2)))
+    return "".join(layers)
+
+
 def artwork():
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
     <defs>
@@ -188,16 +209,19 @@ def artwork():
       <path d="M-4,1336C312,1128 631,756 1185,812" fill="none" stroke="#7a62ca" stroke-width="2"/>
       <path d="M-4,1350C312,1142 631,770 1185,826" fill="none" stroke="#694ba8" stroke-width="8"/>
       <path d="M1150,1108L1040,1331L898,1452" fill="none" stroke="{CORAL}" stroke-width="15"/>
+      {escapement()}
+      <path d="M696,844L760,872L806,870" fill="none" stroke="#8a75c4" stroke-width="3"/>
+      <path d="M-22,1035L129,974L154,951" fill="none" stroke="{CORAL}" stroke-width="4"/>
     </g>
-    <path d="M-90,1453L1224,1362L1188,1637L-7,1836Z" fill="{INK}"/>
-    <path d="M-90,1453L1224,1362L1188,1637L-7,1836Z" fill="url(#separated-dots)" opacity=".14"/>
-    <path d="M-50,1448L1214,1366" fill="none" stroke="#9585ea" stroke-width="3"/>
-    <path d="M-20,1462L1214,1380" fill="none" stroke="#6254af" stroke-width="3"/>
+    <path d="M-90,1387L1224,1315L1188,1752L-7,1910Z" fill="{INK}"/>
+    <path d="M-90,1387L1224,1315L1188,1752L-7,1910Z" fill="url(#separated-dots)" opacity=".16"/>
+    <path d="M-50,1386L1214,1323" fill="none" stroke="#9585ea" stroke-width="3"/>
+    <path d="M-20,1401L1214,1340" fill="none" stroke="#6254af" stroke-width="3"/>
     <path d="M0,1532L165,1522L94,1679L0,1643Z" fill="{CORAL}"/>
     <path d="M0,1532L165,1522L94,1679L0,1643Z" fill="url(#ruled)" opacity=".66"/>
     <path d="M1000,1414L1179,1402V1609L1074,1629Z" fill="{LIME}"/>
     <path d="M1020,1451L1179,1438V1560L1089,1568Z" fill="url(#ruled)" opacity=".66"/>
-    <path d="M0,1799L1179,1652V2556H0Z" fill="url(#lower)"/>
+    <path d="M0,1840L1179,1702V2556H0Z" fill="url(#lower)"/>
     <g clip-path="url(#lower-body)">
       <path d="M-70,1966L1209,1760V2010L-34,2348Z" fill="{PINK}"/>
       <path d="M-70,1992L1209,1779V1834L-34,2089Z" fill="{CORAL}"/>
@@ -217,10 +241,18 @@ def artwork():
       {arc(622,2362,266,39,157,INK,3)}
       {spring(622,2362,46,2.45,54,1.4,LIME,7,INK)}
     </g>
-    <path d="M-15,2163L1179,2087V2298L0,2405Z" fill="{INK}"/>
-    <path d="M-15,2163L1179,2087V2298L0,2405Z" fill="url(#separated-dots)" opacity=".18"/>
-    <path d="M0,2164L1179,2091" stroke="#ad8bed" stroke-width="4"/>
-    <path d="M0,2391L1179,2287" stroke="#FF8976" stroke-width="6"/>
+    <path d="M-15,2138L1179,2028V2351L0,2451Z" fill="{INK}"/>
+    <path d="M-15,2138L1179,2028V2351L0,2451Z" fill="url(#separated-dots)" opacity=".18"/>
+    <path d="M0,2140L1179,2032" stroke="#ad8bed" stroke-width="4"/>
+    <path d="M0,2443L1179,2343" stroke="#FF8976" stroke-width="6"/>
+    <path d="M-35,2219L237,2163L252,2202L-24,2264Z" fill="{ULTRA}"/>
+    <path d="M-35,2219L237,2163L252,2202L-24,2264Z" fill="url(#ruled)" opacity=".48"/>
+    <path d="M905,2193L1190,2130V2174L906,2230Z" fill="{CORAL}"/>
+    <path d="M905,2193L1190,2130V2174L906,2230Z" fill="url(#ruled)" opacity=".55"/>
+    <path d="M323,2150H445M471,2150H593M619,2150H779" fill="none" stroke="#7863b7" stroke-width="1.5"/>
+    <path d="M323,2150h24" stroke="{LIME}" stroke-width="4"/>
+    <path d="M471,2150h24" stroke="{ICE}" stroke-width="4"/>
+    <path d="M619,2150h24" stroke="{CORAL}" stroke-width="4"/>
     <path d="M133,2242L229,2242M950,2195L1076,2195" stroke="{LIME}" stroke-width="3"/>
     {calibration_edge(132,2258,232,"#ac9be3")}
     {calibration_edge(942,2212,1077,"#ac9be3")}
